@@ -1,5 +1,5 @@
 # Gera as páginas de políticas da TQR Açaí. Edite os DADOS abaixo e rode: python gerar_politicas.py
-import os, html
+import os, html, hashlib
 D = os.path.dirname(os.path.abspath(__file__))
 
 # ====== PREENCHA COM OS DADOS DO NEGÓCIO ======
@@ -219,6 +219,8 @@ PAGES = [
 
 TITLES = {s: t for s, t, _, _ in PAGES}
 
+POPUP_V = hashlib.md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "popup-site.js"), "rb").read()).hexdigest()[:8]
+
 def page(slug, title, desc, body):
     links = "".join(f'<a href="{s}.html"{" class=on" if s==slug else ""}>{t}</a>' for s, t in TITLES.items())
     return f"""<!doctype html>
@@ -262,6 +264,7 @@ mark.fill{{background:#f3cf7f;color:#2a0838;padding:0 4px;border-radius:4px;font
 <script src="../marca-site.js?v=1" defer></script>
 <script src="../blog/menu.js" defer></script>
 <script src="../prova-social.js" data-local="politicas" defer></script>
+<script src="../popup-site.js?v={POPUP_V}" data-local="politicas" defer></script>
 </body></html>"""
 
 for slug, title, desc, body in PAGES:

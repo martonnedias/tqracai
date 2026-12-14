@@ -679,6 +679,7 @@ window.TQR_DEV=(function(){
     qty.addEventListener('input',update); f.querySelectorAll('input[name=tipo]').forEach(function(r){r.addEventListener('change',update);});
     f.addEventListener('change',function(e){var n=e.target&&e.target.name;if(n==='pag'||e.target.id==='bairroSel')update();});
     f.elements.cupom.addEventListener('input',function(){clearTimeout(simTmr);document.getElementById('cupomMsg').hidden=true;agendarSim();});
+    var mcp=/[?&]cupom=([A-Za-z0-9_-]{3,20})/.exec(location.search);if(mcp){f.elements.cupom.value=mcp[1].toUpperCase();agendarSim();}
     // "Pedir" nos cartões de oferta: define a quantidade (e os itens, no caso de kit com mais de um produto)
     window.TQR_pedir=function(qtd,itensKit){
       if(CARRINHO){(itensKit||[]).forEach(function(it){addLinha(it.produto_id,{},it.qtd);});update();return;}

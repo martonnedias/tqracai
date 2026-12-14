@@ -161,14 +161,14 @@ def main():
              "rodape_links": tema.get("rodape_links", ""), "classe_main": "", "local": "inicio",
              "titulo": tema["titulo"], "descricao": tema["descricao"], "og_titulo": tema["og_titulo"],
              "og_descricao": tema["og_descricao"], "url": loja["url"], "script_hash": script_hash,
-             "css_v": versao("site.css"), "js_v": versao("site.js"), "tema_v": versao("tema.js"), "marca_v": versao("marca-site.js")}
+             "popup_v": versao("popup-site.js"), "popup_local": "inicio", "css_v": versao("site.css"), "js_v": versao("site.js"), "tema_v": versao("tema.js"), "marca_v": versao("marca-site.js")}
     monta(tema["secoes"], comum, "index.html")
     for k, pg in paginas.items():
-        pag = {**comum, "inicio": "index.html", "classe_main": "pagina", "local": k, "script_hash": "",
+        pag = {**comum, "inicio": "index.html", "classe_main": "pagina", "local": k, "popup_local": "institucional", "script_hash": "",
                "titulo": pg["titulo"], "descricao": pg["descricao"], "og_titulo": pg["titulo"],
                "og_descricao": pg["descricao"], "url": loja["url"] + pg["arquivo"]}
         monta(pg["secoes"], pag, pg["arquivo"])
-    ped = resolve(ler(os.path.join(RAIZ, "temas", "base", "pedido.tpl.html")), {**ctx, "pag": comum}, "pedido")
+    ped = resolve(ler(os.path.join(RAIZ, "temas", "base", "pedido.tpl.html")), {**ctx, "pag": {**comum, "popup_local": "pedido"}}, "pedido")
     sobra = re.findall(r"\{\{[^}]*\}\}", ped)
     if sobra:
         sys.exit("ERRO: variáveis sem resolver em pedido.html: " + ", ".join(sorted(set(sobra))))

@@ -165,3 +165,12 @@ Cada sabor é um produto (Açaí tradicional 300 ml, TQR Tropical 300 ml, TQR Te
 "Aparece no cardápio do site" (`produtos.ativo`) e "Sugerir na hora do pedido" (`sugerir_venda`) agora são independentes: um produto desmarcado do site continua em "Que tal levar também?" se for sugestão (ex.: água).
 `obter_vitrine` devolve também esses produtos, com `no_site = false`, e o motor de pedido (`motor_pedido`) aceita esses produtos nas linhas. O `site.js` os usa só como sugestão (nunca como produto principal, sabor ou item do cardápio).
 
+## 44 · Popup do site (`20261120_44_popup_site.sql`)
+Janela de divulgação (promoções, cupons e avisos), configurada em Central TQR > Marketing > Popup do site.
+- `popup_site` (linha única: `dados` validado no servidor + `versao`) e `popup_metricas` (contagem diária de exibição, clique, cupom copiado e fechamento; sem dado pessoal).
+- `admin_salvar_popup_site(p_dados, p_reiniciar)`: valida tudo (listas fechadas, textos sem `< >`, imagem/link só https ou páginas do próprio site, agenda coerente). `p_reiniciar` sobe a versão: quem já viu volta a ver.
+- `obter_popup_site()` (pública): só devolve com o módulo Marketing ligado, popup ativo e dentro do período, dos dias da semana e das horas (fuso America/Fortaleza).
+- `registrar_popup_evento(versao, evento)` (pública) e `admin_popup_resultados(dias)`.
+No site: `popup-site.js` (data-local: inicio, institucional, pedido, blog, politicas). `?popup=ver` ignora gatilho e frequência (teste); `?popup=off` desliga na visita. `pedido.html?cupom=CODIGO` preenche o cupom.
+Testes: `node tests/popup.test.js` (Playwright; simula o banco).
+

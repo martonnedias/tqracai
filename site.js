@@ -580,8 +580,9 @@ window.TQR_DEV=(function(){
         if(!r||!r.encontrado){var m=document.getElementById('trkMsg');if(m&&!TRK.ok){m.hidden=false;m.textContent='Não encontramos esse pedido para esse WhatsApp. Confira o número usado no pedido.';}return;}
         TRK.ok=true; trkRender(r); trkSchedule();
         if(TRK.fim)try{localStorage.setItem('tqr_last',JSON.stringify({c:TRK.code,w:TRK.zap,t:Date.now(),f:1}));}catch(e){}
-      }).catch(function(){
-        var m=document.getElementById('trkMsg'); if(m){m.hidden=false;m.textContent='Não consegui atualizar agora (conexão). Tentando de novo em instantes…';}
+      }).catch(function(e){
+        var lim=e&&e.body&&e.body.message==='muitas_tentativas';
+        var m=document.getElementById('trkMsg'); if(m){m.hidden=false;m.textContent=lim?'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.':'Não consegui atualizar agora (conexão). Tentando de novo em instantes…';}
         trkSchedule();
       });
     }

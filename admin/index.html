@@ -669,6 +669,19 @@ dialog .da{display:flex!important;gap:10px;justify-content:flex-end;flex-wrap:wr
 dialog .da .btn{min-width:110px}
 @media(max-width:480px){dialog .da{flex-direction:column-reverse}dialog .da .btn{width:100%}}
 #mkRodape{margin-top:4px}
+
+/* ===== Popup do site (painel) ===== */
+.pp-prev-box{display:block;margin:10px 0;padding:14px;border-radius:var(--r);background:repeating-conic-gradient(#e9e2f0 0 25%,#f4f0f8 0 50%) 0 0/16px 16px;min-height:80px}
+.pp-opcoes{display:flex;gap:10px;flex-wrap:wrap}
+.pp-op{display:flex;flex-direction:column;gap:2px;min-width:130px;flex:1;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer}
+.pp-op input{position:absolute;opacity:0;pointer-events:none}
+.pp-op small{color:var(--muted);font-size:.78rem}
+.pp-op:has(input:checked){border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 30%,transparent)}
+.pp-op:has(input:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
+.pp-cor{flex-direction:row;align-items:center;gap:10px;min-width:110px;flex:0 1 auto}.pp-cor i{width:30px;height:30px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.pp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.pp-kpi{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.pp-kpi b{display:block;font-size:1.5rem}.pp-kpi small{color:var(--muted)}
+.pp-barras{display:flex;align-items:flex-end;gap:3px;height:90px;padding:6px 0}.pp-barras i{flex:1;min-width:4px;background:var(--brand);border-radius:3px 3px 0 0;opacity:.85}
 </style>
 </head>
 <body>
@@ -755,6 +768,7 @@ dialog .da .btn{min-width:110px}
       <button class="btn" data-tab="promocoes" data-mod="marketing" data-perm="promocoes.gerir" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg><span>Promoções</span></button>
       <button class="btn" data-tab="fidelidade" data-mod="marketing" data-perm="clientes.ver" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8"/><path d="M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/></svg><span>Fidelidade</span></button>
       <button class="btn" data-tab="prova" data-mod="marketing" data-perm="config.gerir" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 12H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Prova social</span></button>
+      <button class="btn" data-tab="popup" data-mod="marketing" data-perm="config.gerir" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/><path d="M9 9h6M9 12h4"/></svg><span>Popup do site</span></button>
       <span class="nav-g" role="presentation">Gestão</span>
       <button class="btn" data-tab="financeiro" data-mod="gestao" data-perm="financeiro.ver" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg><span>Financeiro</span></button>
       <button class="btn" data-tab="relatorios" data-mod="gestao" data-perm="financeiro.ver" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Relatórios</span></button>
@@ -1404,6 +1418,109 @@ dialog .da .btn{min-width:110px}
         <div class="acts" id="psRodape"><button type="submit" class="btn go" id="psSalvar">Salvar</button></div>
       </form>
     </section>
+    <section id="tab-popup" hidden>
+      <h2>Popup do site</h2>
+      <p class="muted">Uma janela de divulgação para promoções, cupons e avisos importantes (feriado, horário, novidade). Você escolhe o que dizer, como aparece e quando; o painel mostra a prévia ao vivo e, depois, quantas pessoas viram e clicaram.</p>
+      <form id="formPP" autocomplete="off" novalidate>
+        <div class="card" id="ppPrevCard">
+          <div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Prévia ao vivo</h3><div class="row"><button type="button" class="btn sm" id="ppVerSite">Testar no site</button></div></div>
+          <div id="ppPrev" class="pp-prev-box"></div>
+          <p class="muted" id="ppResumo"></p>
+        </div>
+        <div class="card" id="ppPaneModelos">
+          <h3>Modelos prontos</h3>
+          <p class="muted">Escolha um ponto de partida; ele só preenche os campos, e nada vai ao ar até você marcar “Mostrar o popup no site” e salvar.</p>
+          <div class="row" id="ppModelos" style="flex-wrap:wrap"></div>
+        </div>
+        <div class="card" id="ppPaneConteudo">
+          <h3>Conteúdo</h3>
+          <label class="chk"><input id="ppAtivo" type="checkbox"><span>Mostrar o popup no site</span></label>
+          <div class="row2">
+            <label class="fld">Tipo<select id="ppTipo"><option value="promocao">Promoção</option><option value="cupom">Cupom</option><option value="novidade">Novidade</option><option value="aviso">Aviso</option></select></label>
+            <label class="fld">Selo (etiqueta pequena, opcional)<input id="ppSelo" type="text" maxlength="24" placeholder="Ex.: SÓ HOJE"></label>
+          </div>
+          <label class="fld">Título<input id="ppTitulo" type="text" maxlength="60" placeholder="Ex.: Combo 3 por R$ 45"></label>
+          <label class="fld">Texto (opcional)<textarea id="ppTexto" rows="3" maxlength="280" placeholder="Ex.: Garrafas geladas com entrega rápida em toda Teresina."></textarea></label>
+          <div class="row2">
+            <label class="fld">Ícone<select id="ppIcone"><option value="presente">Presente</option><option value="raio">Raio</option><option value="etiqueta">Etiqueta</option><option value="estrela">Estrela</option><option value="caminhao">Entrega</option><option value="sino">Sino (aviso)</option><option value="nenhum">Nenhum</option></select></label>
+            <label class="fld">Imagem (só no formato janela)<select id="ppImagemSel"><option value="">Sem imagem</option><option value="img/hf-hero.webp">Garrafa com respingos</option><option value="img/hf-combo.webp">Combo de 3 garrafas</option><option value="img/kit5.webp">Kit de 5 garrafas</option><option value="img/sabor-tradicional.webp">Sabor Tradicional</option><option value="img/sabor-tropical.webp">Sabor Tropical</option><option value="img/sabor-tentacao.webp">Sabor Tentação</option><option value="img/momento-tomando.webp">Pessoa tomando açaí</option><option value="outra">Outra (endereço https)</option></select></label>
+          </div>
+          <label class="fld" id="ppImagemOutra" hidden>Endereço da imagem (https)<input id="ppImagem" type="text" maxlength="300" placeholder="https://..."></label>
+          <div class="row2">
+            <label class="fld">Cupom para copiar (opcional)<input id="ppCupom" type="text" maxlength="20" placeholder="Ex.: BEMVINDO10" style="text-transform:uppercase"></label>
+            <label class="fld">Botão principal: texto<input id="ppBotTxt" type="text" maxlength="28" placeholder="Ex.: Quero aproveitar"></label>
+          </div>
+          <div class="row2">
+            <label class="fld">Ao tocar no botão<select id="ppBotAcao"><option value="pedido">Abrir o pedido (já com o cupom)</option><option value="link">Abrir um link ou página</option><option value="cupom">Só copiar o cupom</option><option value="fechar">Só fechar</option><option value="nenhum">Sem botão</option></select></label>
+            <label class="fld" id="ppBotLinkBox" hidden>Link ou página<input id="ppBotLink" type="text" maxlength="255" placeholder="sobre.html ou https://..."></label>
+          </div>
+          <p class="muted" id="ppCupomDica" hidden>O cupom precisa existir em Promoções (código de cupom) para valer no pedido. O popup só mostra e copia o código.</p>
+        </div>
+        <div class="card" id="ppPaneVisual">
+          <h3>Aparência</h3>
+          <div class="fld"><span>Formato</span>
+            <div class="pp-opcoes" id="ppFormatos" role="radiogroup" aria-label="Formato do popup">
+              <label class="pp-op"><input type="radio" name="ppFormato" value="modal"><b>Janela</b><small>no centro, com fundo escurecido</small></label>
+              <label class="pp-op"><input type="radio" name="ppFormato" value="canto"><b>Canto</b><small>cartão discreto embaixo</small></label>
+              <label class="pp-op"><input type="radio" name="ppFormato" value="faixa"><b>Faixa</b><small>barra no topo da página</small></label>
+            </div>
+          </div>
+          <div class="fld"><span>Cores</span>
+            <div class="pp-opcoes" id="ppTemas" role="radiogroup" aria-label="Cores do popup">
+              <label class="pp-op pp-cor"><input type="radio" name="ppTema" value="ouro"><i style="background:linear-gradient(135deg,#3a1152,#e8be62)"></i><b>Ouro</b></label>
+              <label class="pp-op pp-cor"><input type="radio" name="ppTema" value="roxo"><i style="background:linear-gradient(135deg,#6a2390,#e6d3f5)"></i><b>Roxo</b></label>
+              <label class="pp-op pp-cor"><input type="radio" name="ppTema" value="fogo"><i style="background:linear-gradient(135deg,#b3261e,#ffb347)"></i><b>Fogo</b></label>
+              <label class="pp-op pp-cor"><input type="radio" name="ppTema" value="verde"><i style="background:linear-gradient(135deg,#0f6b45,#7fe3ae)"></i><b>Verde</b></label>
+            </div>
+          </div>
+          <label class="chk"><input id="ppContagem" type="checkbox"><span>Mostrar contagem regressiva até o fim da promoção (precisa de data de fim em “Quando mostrar”)</span></label>
+        </div>
+        <div class="card" id="ppPaneQuando">
+          <h3>Quando mostrar</h3>
+          <div class="row2">
+            <label class="fld">Gatilho<select id="ppGatilho"><option value="tempo">Depois de alguns segundos</option><option value="rolagem">Ao rolar a página</option><option value="saida">Quando for sair (computador)</option></select></label>
+            <label class="fld" id="ppGatValBox"><span id="ppGatValRot">Segundos</span><input id="ppGatVal" type="number" min="0" max="120" value="5"></label>
+          </div>
+          <div class="row2">
+            <label class="fld">Com que frequência<select id="ppFreq"><option value="sessao">Uma vez a cada visita</option><option value="dias">A cada alguns dias</option><option value="uma_vez">Só uma vez por pessoa</option><option value="sempre">Toda vez que abrir a página</option></select></label>
+            <label class="fld" id="ppFreqDiasBox" hidden>Dias entre exibições<input id="ppFreqDias" type="number" min="1" max="60" value="3"></label>
+          </div>
+          <div class="row2">
+            <label class="fld">Começa em (opcional)<input id="ppInicio" type="datetime-local"></label>
+            <label class="fld">Termina em (opcional)<input id="ppFim" type="datetime-local"></label>
+          </div>
+          <div class="fld"><span>Dias da semana (nenhum marcado = todos)</span>
+            <div class="row" style="flex-wrap:wrap">
+              <label class="chk"><input type="checkbox" data-pp-dia="0"><span>Dom</span></label><label class="chk"><input type="checkbox" data-pp-dia="1"><span>Seg</span></label><label class="chk"><input type="checkbox" data-pp-dia="2"><span>Ter</span></label><label class="chk"><input type="checkbox" data-pp-dia="3"><span>Qua</span></label><label class="chk"><input type="checkbox" data-pp-dia="4"><span>Qui</span></label><label class="chk"><input type="checkbox" data-pp-dia="5"><span>Sex</span></label><label class="chk"><input type="checkbox" data-pp-dia="6"><span>Sáb</span></label>
+            </div>
+          </div>
+          <div class="row2">
+            <label class="fld">Das (horário de Teresina, opcional)<input id="ppHoraIni" type="time"></label>
+            <label class="fld">Até<input id="ppHoraFim" type="time"></label>
+          </div>
+          <div class="fld"><span>Páginas do site</span>
+            <label class="chk"><input type="checkbox" data-pp-local="inicio"><span>Página inicial</span></label>
+            <label class="chk"><input type="checkbox" data-pp-local="institucional"><span>Sobre, pontos e revenda</span></label>
+            <label class="chk"><input type="checkbox" data-pp-local="blog"><span>Blog</span></label>
+            <label class="chk"><input type="checkbox" data-pp-local="politicas"><span>Políticas</span></label>
+            <label class="chk"><input type="checkbox" data-pp-local="pedido"><span>Tela de pedido (cuidado: pode atrapalhar quem está comprando)</span></label>
+          </div>
+          <div class="fld"><span>Aparelhos</span>
+            <label class="chk"><input type="checkbox" data-pp-disp="desktop"><span>Computador</span></label>
+            <label class="chk"><input type="checkbox" data-pp-disp="mobile"><span>Celular</span></label>
+          </div>
+        </div>
+        <div class="card" id="ppPaneRes">
+          <h3>Resultados</h3>
+          <p class="muted">Contagem dos últimos 30 dias, sem dado pessoal. “Mostrar de novo para quem já viu” inicia uma nova rodada de exibições.</p>
+          <div id="ppRes" class="muted">Carregando…</div>
+        </div>
+        <div class="acts" id="ppRodape">
+          <button type="submit" class="btn go" id="ppSalvar">Salvar</button>
+          <label class="chk"><input id="ppReiniciar" type="checkbox"><span>Mostrar de novo para quem já viu</span></label>
+        </div>
+      </form>
+    </section>
     <section id="tab-marca" hidden>
       <h2>Personalização</h2>
       <p class="muted">Cores, fontes, nome e logo do painel. A mudança aparece na hora, como prévia; só vale para todos depois de salvar.</p>
@@ -1542,6 +1659,7 @@ dialog .da .btn{min-width:110px}
 <script src="marca.js"></script>
 <script src="ajuda.js"></script>
 <script src="novidades.js"></script>
+<script src="../popup-site.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
 <script>
 (function(){
@@ -1797,6 +1915,7 @@ dialog .da .btn{min-width:110px}
     if(t==='modulos')loadModulos();
     if(t==='marca')loadMarca();
     if(t==='prova')loadProva();
+    if(t==='popup')loadPopup();
     if(t==='config')loadConfig();
     if(t==='produtos')loadProdutos();
     if(t==='financeiro')initFinanceiro();
@@ -2940,6 +3059,141 @@ dialog .da .btn{min-width:110px}
       sb.rpc('admin_salvar_prova_social',{p_dados:d}).then(function(r){b.disabled=false;
         if(r.error){toast(/modulo_inativo/.test(r.error.message||'')?'O módulo Marketing está desligado.':'Não foi possível salvar. Confira os campos.',true);return;}
         toast(d.ativo?'Aviso salvo e ativo no site.':'Salvo. O aviso está desligado.');});
+    });
+  })();
+
+  // ===== Popup do site (promoções e avisos) =====
+  var SA_PP=subAbas('#tab-popup',[{id:'modelos',rot:'Modelos',sel:['#ppPaneModelos']},{id:'conteudo',rot:'Conteúdo',sel:['#ppPaneConteudo']},{id:'visual',rot:'Aparência',sel:['#ppPaneVisual']},{id:'quando',rot:'Quando mostrar',sel:['#ppPaneQuando']},{id:'res',rot:'Resultados',sel:['#ppPaneRes']}],{host:'#formPP',before:'#ppRodape'});
+  var PP_PADRAO={ativo:false,tipo:'promocao',formato:'modal',tema:'ouro',icone:'presente',titulo:'',texto:'',selo:'',imagem:'',cupom:'',botao_texto:'Quero aproveitar',botao_acao:'pedido',botao_link:'',contagem:false,gatilho:'tempo',gatilho_valor:5,frequencia:'sessao',frequencia_dias:3,locais:['inicio'],dispositivos:['desktop','mobile'],inicio:null,fim:null,dias_semana:[],hora_ini:'',hora_fim:''};
+  var PP_IMGS=['','img/hf-hero.webp','img/hf-combo.webp','img/kit5.webp','img/sabor-tradicional.webp','img/sabor-tropical.webp','img/sabor-tentacao.webp','img/momento-tomando.webp'];
+  var PP_MODELOS=[
+    {nome:'Promoção relâmpago',desc:'Combo com contagem regressiva',d:{tipo:'promocao',selo:'SÓ HOJE',icone:'raio',tema:'fogo',formato:'modal',titulo:'Combo 3 por R$ 45',texto:'Garrafas geladas com entrega rápida em toda Teresina. Corra, a oferta termina hoje!',imagem:'img/hf-combo.webp',botao_texto:'Quero o combo',botao_acao:'pedido',contagem:true,fimHoje:true,gatilho:'tempo',gatilho_valor:4,frequencia:'sessao'}},
+    {nome:'Cupom de boas-vindas',desc:'Cupom para copiar e usar no pedido',d:{tipo:'cupom',selo:'1º PEDIDO',icone:'presente',tema:'ouro',formato:'modal',titulo:'Ganhe 10% no primeiro pedido',texto:'Use o cupom no carrinho e aproveite.',cupom:'BEMVINDO10',botao_texto:'Usar agora',botao_acao:'pedido',gatilho:'tempo',gatilho_valor:8,frequencia:'uma_vez'}},
+    {nome:'Frete grátis',desc:'Faixa discreta no topo',d:{tipo:'promocao',selo:'FRETE GRÁTIS',icone:'caminhao',tema:'verde',formato:'faixa',titulo:'Entrega grátis a partir de 5 garrafas',texto:'Monte o seu pedido em 1 minuto.',botao_texto:'Pedir agora',botao_acao:'pedido',gatilho:'tempo',gatilho_valor:1,frequencia:'dias',frequencia_dias:2}},
+    {nome:'Aviso de horário ou feriado',desc:'Informação importante, sem botão de venda',d:{tipo:'aviso',selo:'AVISO',icone:'sino',tema:'roxo',formato:'modal',titulo:'Horário especial no feriado',texto:'Hoje atendemos das 10h às 22h. Faça o seu pedido com antecedência!',botao_texto:'Entendi',botao_acao:'fechar',gatilho:'tempo',gatilho_valor:2,frequencia:'sessao'}},
+    {nome:'Novo sabor',desc:'Apresenta um sabor com foto',d:{tipo:'novidade',selo:'NOVIDADE',icone:'estrela',tema:'ouro',formato:'modal',titulo:'Chegou o TQR Tentação',texto:'Nutella, leite em pó e açaí. Já provou?',imagem:'img/sabor-tentacao.webp',botao_texto:'Quero provar',botao_acao:'link',botao_link:'pedido.html?sabor=tentacao',gatilho:'tempo',gatilho_valor:6,frequencia:'dias',frequencia_dias:3}},
+    {nome:'Happy hour do açaí',desc:'Só sexta e sábado, das 17h às 21h',d:{tipo:'promocao',selo:'HAPPY HOUR',icone:'etiqueta',tema:'fogo',formato:'canto',titulo:'Happy hour do açaí',texto:'Combo 3 com preço especial até as 21h.',botao_texto:'Aproveitar',botao_acao:'pedido',gatilho:'tempo',gatilho_valor:5,frequencia:'sessao',dias_semana:[5,6],hora_ini:'17:00',hora_fim:'21:00'}}
+  ];
+  var PP_ERROS={titulo:'Escreva um título (até 60 letras, sem < >).',texto:'O texto passou de 280 letras ou tem < >.',selo:'O selo passou de 24 letras.',botao_texto:'Escreva o texto do botão (até 28 letras).',imagem:'A imagem deve ser um endereço https ou uma da lista.',cupom:'O cupom deve ter de 3 a 20 letras, números, - ou _.',cupom_vazio:'Informe o cupom para o botão "Só copiar o cupom".',botao_link:'Informe um link válido (https://... ou uma página do site).',gatilho_valor:'Valor do gatilho fora do limite.',frequencia_dias:'Dias entre exibições: de 1 a 60.',periodo:'A data de fim precisa ser depois da de início.',contagem:'A contagem regressiva precisa de uma data de fim.',hora_ini:'Horário inválido.',hora_fim:'Horário inválido.',horas:'Preencha o horário inicial e o final (ou deixe os dois vazios).',locais:'Página inválida.',dispositivos:'Aparelho inválido.'};
+  function ppIsoParaLocal(iso){if(!iso)return '';var d=new Date(iso);if(isNaN(d))return '';function p(n){return (n<10?'0':'')+n;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
+  function ppLocalParaIso(v){if(!v)return null;var d=new Date(v);return isNaN(d)?null:d.toISOString();}
+  function ppMarcados(attr){return [].filter.call(document.querySelectorAll('['+attr+']'),function(c){return c.checked;}).map(function(c){return c.getAttribute(attr);});}
+  function ppRadio(nome){var r=document.querySelector('input[name='+nome+']:checked');return r?r.value:'';}
+  function ppAtualizaCampos(){
+    var acao=$('#ppBotAcao').value,g=$('#ppGatilho').value,f=$('#ppFreq').value;
+    $('#ppBotLinkBox').hidden=acao!=='link';$('#ppCupomDica').hidden=!$('#ppCupom').value.trim();
+    var o=$('#ppImagemSel').value==='outra';$('#ppImagemOutra').hidden=!o;
+    $('#ppFreqDiasBox').hidden=f!=='dias';
+    var gi=$('#ppGatVal');
+    if(g==='tempo'){$('#ppGatValBox').hidden=false;$('#ppGatValRot').textContent='Segundos';gi.min=0;gi.max=120;}
+    else if(g==='rolagem'){$('#ppGatValBox').hidden=false;$('#ppGatValRot').textContent='Percentual da página rolada';gi.min=10;gi.max=90;}
+    else{$('#ppGatValBox').hidden=true;}
+    var v=parseInt(gi.value,10);if(g!=='saida'&&(isNaN(v)||v<+gi.min||v>+gi.max))gi.value=g==='rolagem'?40:5;
+  }
+  function ppPreencher(d,base){
+    d=Object.assign({},PP_PADRAO,d||{});
+    $('#ppAtivo').checked=!!d.ativo;$('#ppTipo').value=d.tipo;$('#ppSelo').value=d.selo||'';$('#ppTitulo').value=d.titulo||'';$('#ppTexto').value=d.texto||'';$('#ppIcone').value=d.icone;
+    var i=PP_IMGS.indexOf(d.imagem||'');$('#ppImagemSel').value=i>=0?(d.imagem||''):'outra';$('#ppImagem').value=i>=0?'':(d.imagem||'');
+    $('#ppCupom').value=d.cupom||'';$('#ppBotTxt').value=d.botao_texto||'';$('#ppBotAcao').value=d.botao_acao;$('#ppBotLink').value=d.botao_link||'';
+    document.querySelectorAll('input[name=ppFormato]').forEach(function(r){r.checked=r.value===d.formato;});
+    document.querySelectorAll('input[name=ppTema]').forEach(function(r){r.checked=r.value===d.tema;});
+    $('#ppContagem').checked=!!d.contagem;$('#ppGatilho').value=d.gatilho;$('#ppGatVal').value=d.gatilho_valor;$('#ppFreq').value=d.frequencia;$('#ppFreqDias').value=d.frequencia_dias;
+    $('#ppInicio').value=ppIsoParaLocal(d.inicio);$('#ppFim').value=ppIsoParaLocal(d.fim);
+    document.querySelectorAll('[data-pp-dia]').forEach(function(c){c.checked=(d.dias_semana||[]).indexOf(+c.dataset.ppDia)>=0;});
+    $('#ppHoraIni').value=d.hora_ini||'';$('#ppHoraFim').value=d.hora_fim||'';
+    document.querySelectorAll('[data-pp-local]').forEach(function(c){c.checked=(d.locais||[]).indexOf(c.dataset.ppLocal)>=0;});
+    document.querySelectorAll('[data-pp-disp]').forEach(function(c){c.checked=(d.dispositivos||[]).indexOf(c.dataset.ppDisp)>=0;});
+    ppAtualizaCampos();ppPrevia();
+  }
+  function ppColeta(){
+    var img=$('#ppImagemSel').value;if(img==='outra')img=$('#ppImagem').value.trim();
+    var gv=parseInt($('#ppGatVal').value,10);
+    return{ativo:$('#ppAtivo').checked,tipo:$('#ppTipo').value,formato:ppRadio('ppFormato')||'modal',tema:ppRadio('ppTema')||'ouro',icone:$('#ppIcone').value,
+      titulo:$('#ppTitulo').value.trim(),texto:$('#ppTexto').value.trim(),selo:$('#ppSelo').value.trim(),imagem:img,cupom:$('#ppCupom').value.trim().toUpperCase(),
+      botao_texto:$('#ppBotTxt').value.trim(),botao_acao:$('#ppBotAcao').value,botao_link:$('#ppBotLink').value.trim(),contagem:$('#ppContagem').checked,
+      gatilho:$('#ppGatilho').value,gatilho_valor:isNaN(gv)?(($('#ppGatilho').value==='rolagem')?40:5):gv,frequencia:$('#ppFreq').value,frequencia_dias:parseInt($('#ppFreqDias').value,10)||3,
+      locais:ppMarcados('data-pp-local'),dispositivos:ppMarcados('data-pp-disp'),inicio:ppLocalParaIso($('#ppInicio').value),fim:ppLocalParaIso($('#ppFim').value),
+      dias_semana:ppMarcados('data-pp-dia').map(Number),hora_ini:$('#ppHoraIni').value,hora_fim:$('#ppHoraFim').value};
+  }
+  var DIAS_ROT=['dom','seg','ter','qua','qui','sex','sáb'],LOC_ROT={inicio:'página inicial',institucional:'sobre/pontos/revenda',blog:'blog',politicas:'políticas',pedido:'tela de pedido'};
+  function ppResumoTexto(d){
+    if(!d.titulo)return 'Escreva um título para ver a prévia.';
+    var q=[];
+    q.push((d.ativo?'Ligado':'Desligado (nada aparece no site)')+'.');
+    q.push('Aparece em: '+(d.locais.length?d.locais.map(function(x){return LOC_ROT[x];}).join(', '):'nenhuma página')+', no '+(d.dispositivos.length?d.dispositivos.map(function(x){return x==='mobile'?'celular':'computador';}).join(' e '):'nenhum aparelho')+'.');
+    q.push(d.gatilho==='tempo'?'Depois de '+d.gatilho_valor+' s na página.':d.gatilho==='rolagem'?'Quando a pessoa rola '+d.gatilho_valor+'% da página.':'Quando a pessoa vai sair da página (no celular, depois de 25 s).');
+    q.push({sessao:'Uma vez a cada visita.',dias:'A cada '+d.frequencia_dias+' dia(s).',uma_vez:'Só uma vez por pessoa.',sempre:'Toda vez que a página abre.'}[d.frequencia]);
+    if(d.inicio||d.fim)q.push('Período: '+(d.inicio?new Date(d.inicio).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'já')+' até '+(d.fim?new Date(d.fim).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'sem fim')+'.');
+    if(d.dias_semana.length)q.push('Só em: '+d.dias_semana.map(function(x){return DIAS_ROT[x];}).join(', ')+'.');
+    if(d.hora_ini&&d.hora_fim)q.push('Das '+d.hora_ini+' às '+d.hora_fim+'.');
+    return q.join(' ');
+  }
+  var ppCtl=null;
+  function ppPrevia(){
+    var d=ppColeta(),box=$('#ppPrev');if(ppCtl){try{ppCtl.fechar('prev');}catch(e){}ppCtl=null;}
+    box.textContent='';$('#ppResumo').textContent=ppResumoTexto(d);
+    if(!d.titulo){box.appendChild(el('p','muted','A prévia aparece aqui quando você escrever o título.'));return;}
+    if(!window.TQR_POPUP){box.appendChild(el('p','muted','Não foi possível carregar a prévia.'));return;}
+    var cfg=Object.assign({},d);if(cfg.imagem&&!/^https:/.test(cfg.imagem)&&cfg.imagem.indexOf('img/')===0)cfg.imagem='../'+cfg.imagem;
+    ppCtl=window.TQR_POPUP.montar(cfg,{preview:true,host:box});
+  }
+  function ppModelosRender(){
+    var b=$('#ppModelos');b.textContent='';
+    PP_MODELOS.forEach(function(m){
+      var bt=el('button','btn sm');bt.type='button';bt.appendChild(el('b',null,m.nome));bt.appendChild(el('div','muted',m.desc));bt.style.textAlign='left';
+      bt.addEventListener('click',function(){
+        var d=Object.assign({},PP_PADRAO,m.d,{ativo:$('#ppAtivo').checked});
+        if(m.d.fimHoje){var f=new Date();f.setHours(23,59,0,0);d.fim=f.toISOString();}
+        delete d.fimHoje;ppPreencher(d);SA_PP.mostra('conteudo');toast('Modelo "'+m.nome+'" aplicado. Ajuste e salve para publicar.');
+      });
+      b.appendChild(bt);
+    });
+  }
+  function ppResultadosRender(r){
+    var box=$('#ppRes');box.textContent='';
+    if(!r){box.appendChild(el('p','muted','Não foi possível carregar os resultados.'));return;}
+    var t=r.totais||{},v=t.view||0,c=t.click||0,k=t.cupom||0,x=t.close||0;
+    var kp=el('div','pp-kpis');
+    [['Exibições',v],['Cliques no botão',c],['Taxa de cliques',v?Math.round(c*1000/v)/10+'%':'–'],['Cupons copiados',k],['Fechamentos',x]].forEach(function(a){var q=el('div','pp-kpi');q.appendChild(el('b',null,String(a[1])));q.appendChild(el('small',null,a[0]));kp.appendChild(q);});
+    box.appendChild(kp);
+    var dias=r.dias||[];
+    if(!dias.length){box.appendChild(el('p','muted','Ainda sem exibições. Os números aparecem quando o popup estiver ligado e visitantes o virem.'));return;}
+    var mx=Math.max.apply(null,dias.map(function(d){return d.view||0;}))||1,bar=el('div','pp-barras');bar.setAttribute('role','img');bar.setAttribute('aria-label','Exibições por dia');
+    dias.forEach(function(d){var i=el('i');i.style.height=Math.max(4,Math.round((d.view||0)*100/mx))+'%';i.title=d.dia+': '+(d.view||0)+' exibições, '+(d.click||0)+' cliques';bar.appendChild(i);});
+    box.appendChild(bar);box.appendChild(el('p','muted','Cada barra é um dia (exibições). Passe o dedo ou o mouse para ver o número.'));
+  }
+  function loadPopup(){
+    ppModelosRender();
+    sb.from('popup_site').select('dados,versao').eq('id',1).maybeSingle().then(function(r){ppPreencher(r&&r.data&&r.data.dados);});
+    $('#ppRes').textContent='Carregando…';
+    sb.rpc('admin_popup_resultados',{p_dias:30}).then(function(r){ppResultadosRender(r.error?null:r.data);});
+  }
+  (function(){
+    var f=$('#formPP');
+    f.addEventListener('input',function(){ppAtualizaCampos();ppPrevia();});f.addEventListener('change',function(){ppAtualizaCampos();ppPrevia();});
+    $('#ppVerSite').addEventListener('click',function(){window.open('../index.html?popup=ver','_blank','noopener');toast('Abrindo o site com o popup salvo. Se estiver desligado, nada aparece.');});
+    f.addEventListener('submit',function(e){
+      e.preventDefault();var d=ppColeta(),b=$('#ppSalvar');
+      if(d.ativo){
+        if(d.titulo.length<2){toast('Escreva um título.',true);SA_PP.mostra('conteudo');return;}
+        if(!d.locais.length){toast('Escolha ao menos uma página do site.',true);SA_PP.mostra('quando');return;}
+        if(!d.dispositivos.length){toast('Escolha computador e/ou celular.',true);SA_PP.mostra('quando');return;}
+        if(d.botao_acao==='cupom'&&!d.cupom){toast('Informe o cupom ou troque a ação do botão.',true);SA_PP.mostra('conteudo');return;}
+        if(d.botao_acao==='link'&&!d.botao_link){toast('Informe o link do botão.',true);SA_PP.mostra('conteudo');return;}
+        if(d.contagem&&!d.fim){toast('A contagem regressiva precisa de uma data de fim.',true);SA_PP.mostra('quando');return;}
+        if(d.gatilho==='tempo'&&(d.gatilho_valor<0||d.gatilho_valor>120)){toast('Segundos do gatilho: de 0 a 120.',true);SA_PP.mostra('quando');return;}
+        if(d.gatilho==='rolagem'&&(d.gatilho_valor<10||d.gatilho_valor>90)){toast('Percentual de rolagem: de 10 a 90.',true);SA_PP.mostra('quando');return;}
+        if(d.frequencia==='dias'&&(d.frequencia_dias<1||d.frequencia_dias>60)){toast('Dias entre exibições: de 1 a 60.',true);SA_PP.mostra('quando');return;}
+        if(d.inicio&&d.fim&&d.fim<=d.inicio){toast('A data de fim precisa ser depois da de início.',true);SA_PP.mostra('quando');return;}
+        if(!!d.hora_ini!==!!d.hora_fim){toast('Preencha o horário inicial e o final (ou deixe os dois vazios).',true);SA_PP.mostra('quando');return;}
+        if(d.botao_acao!=='nenhum'&&d.botao_acao!=='fechar'&&!d.botao_texto){toast('Escreva o texto do botão.',true);SA_PP.mostra('conteudo');return;}
+      }
+      b.disabled=true;
+      sb.rpc('admin_salvar_popup_site',{p_dados:d,p_reiniciar:$('#ppReiniciar').checked}).then(function(r){b.disabled=false;
+        if(r.error){var m=(r.error.message||'');var k=(/popup_invalido:(\w+)/.exec(m)||[])[1];
+          toast(/modulo_inativo/.test(m)?'O módulo Marketing está desligado.':(PP_ERROS[k]||'Não foi possível salvar. Confira os campos.'),true);return;}
+        $('#ppReiniciar').checked=false;
+        toast(d.ativo?'Popup salvo e ativo no site.':'Salvo. O popup está desligado.');loadPopup();});
     });
   })();
 

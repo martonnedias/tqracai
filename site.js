@@ -1158,6 +1158,7 @@ window.TQR_DEV=(function(){
           var w=window.open(url,'_blank'); if(w){try{w.opener=null;}catch(e){}}
         }
         var obs=[ent?'':'Retirada',ent&&v('ref')?'Ref.: '+v('ref'):'',v('obs')].filter(Boolean).join(' | ')||null;
+        // Sem itens (vitrine indisponível) não há como gravar: o WhatsApp abre do mesmo jeito, sem código (a função antiga só com a quantidade foi desligada).
         var args=it?{
           p_whatsapp:dg,p_itens:it,p_nome:nm||null,
           p_data_nascimento:known?null:(v('nasc')||null),p_email:known?null:(v('email')||null),
@@ -1166,19 +1167,14 @@ window.TQR_DEV=(function(){
           p_bairro:mod==='entrega_app'?v('bairro'):null,p_bairro_id:bairroId(),p_modalidade:mod,
           p_cupom:cupomVal()||null,p_observacao:obs,
           p_montagens:GRUPOS.length?montagens():undefined
-        }:{   // sem vitrine (servidor antigo/indisponível): pedido simples só com a quantidade
-          p_whatsapp:dg,p_quantidade:q,p_nome:nm||null,
-          p_data_nascimento:known?null:(v('nasc')||null),p_email:known?null:(v('email')||null),
-          p_aceite_lgpd:true,p_forma_pagamento:pagv,
-          p_endereco:ent?(v('rua')+(v('comp')?', '+v('comp'):'')):null,p_bairro:ent?bn:null,p_observacao:obs
-        };
+        }:null;
         // Robô preencheu o campo-isca: não grava nada. Quem é gente nunca vê esse campo.
         if(f.elements.site_url.value){go(null);return;}
         // Com Turnstile ligado, só grava com token válido. Sem token (bloqueador, falha de rede) o WhatsApp abre
         // do mesmo jeito, sem código: a venda nunca se perde.
-        var req=window.TQR_TURNSTILE
-          ? (tsToken?post('/functions/v1/criar-pedido',{token:tsToken,versao:it?(GRUPOS.length?3:2):1,args:args},9000):Promise.reject(new Error('sem_token')))
-          : rpc(it?(GRUPOS.length?'criar_pedido_v3':'criar_pedido_v2'):'criar_pedido',args);
+        var req=!it?Promise.reject(new Error('sem_itens')):window.TQR_TURNSTILE
+          ? (tsToken?post('/functions/v1/criar-pedido',{token:tsToken,versao:GRUPOS.length?3:2,args:args},9000):Promise.reject(new Error('sem_token')))
+          : rpc(GRUPOS.length?'criar_pedido_v3':'criar_pedido_v2',args);
         req.then(function(r){var x=r&&r[0];if(x&&x.pedido_codigo)salvarEnderecoSeQuiser();go(x&&x.pedido_codigo,x?{total:+x.pedido_total,pedido_promocao:x.pedido_promocao}:null);}).catch(function(e){
           var em=(e&&e.body&&(e.body.message||e.body.erro))||'',me=/estoque_insuficiente:([^:]*):(\d+)/.exec(em);
           if(me||/sabor_obrigatorio/.test(em)){

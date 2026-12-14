@@ -1421,7 +1421,7 @@ dialog .da .btn{min-width:110px}
     <section id="tab-popup" hidden>
       <h2>Popup do site</h2>
       <p class="muted">Uma janela de divulgação para promoções, cupons e avisos importantes (feriado, horário, novidade). Você escolhe o que dizer, como aparece e quando; o painel mostra a prévia ao vivo e, depois, quantas pessoas viram e clicaram.</p>
-      <form id="formPP" autocomplete="off">
+      <form id="formPP" autocomplete="off" novalidate>
         <div class="card" id="ppPrevCard">
           <div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Prévia ao vivo</h3><div class="row"><button type="button" class="btn sm" id="ppVerSite">Testar no site</button></div></div>
           <div id="ppPrev" class="pp-prev-box"></div>
@@ -3088,6 +3088,7 @@ dialog .da .btn{min-width:110px}
     if(g==='tempo'){$('#ppGatValBox').hidden=false;$('#ppGatValRot').textContent='Segundos';gi.min=0;gi.max=120;}
     else if(g==='rolagem'){$('#ppGatValBox').hidden=false;$('#ppGatValRot').textContent='Percentual da página rolada';gi.min=10;gi.max=90;}
     else{$('#ppGatValBox').hidden=true;}
+    var v=parseInt(gi.value,10);if(g!=='saida'&&(isNaN(v)||v<+gi.min||v>+gi.max))gi.value=g==='rolagem'?40:5;
   }
   function ppPreencher(d,base){
     d=Object.assign({},PP_PADRAO,d||{});
@@ -3180,6 +3181,11 @@ dialog .da .btn{min-width:110px}
         if(d.botao_acao==='cupom'&&!d.cupom){toast('Informe o cupom ou troque a ação do botão.',true);SA_PP.mostra('conteudo');return;}
         if(d.botao_acao==='link'&&!d.botao_link){toast('Informe o link do botão.',true);SA_PP.mostra('conteudo');return;}
         if(d.contagem&&!d.fim){toast('A contagem regressiva precisa de uma data de fim.',true);SA_PP.mostra('quando');return;}
+        if(d.gatilho==='tempo'&&(d.gatilho_valor<0||d.gatilho_valor>120)){toast('Segundos do gatilho: de 0 a 120.',true);SA_PP.mostra('quando');return;}
+        if(d.gatilho==='rolagem'&&(d.gatilho_valor<10||d.gatilho_valor>90)){toast('Percentual de rolagem: de 10 a 90.',true);SA_PP.mostra('quando');return;}
+        if(d.frequencia==='dias'&&(d.frequencia_dias<1||d.frequencia_dias>60)){toast('Dias entre exibições: de 1 a 60.',true);SA_PP.mostra('quando');return;}
+        if(d.inicio&&d.fim&&d.fim<=d.inicio){toast('A data de fim precisa ser depois da de início.',true);SA_PP.mostra('quando');return;}
+        if(!!d.hora_ini!==!!d.hora_fim){toast('Preencha o horário inicial e o final (ou deixe os dois vazios).',true);SA_PP.mostra('quando');return;}
         if(d.botao_acao!=='nenhum'&&d.botao_acao!=='fechar'&&!d.botao_texto){toast('Escreva o texto do botão.',true);SA_PP.mostra('conteudo');return;}
       }
       b.disabled=true;

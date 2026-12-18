@@ -130,7 +130,7 @@ def head(title, desc, canonical_rel, img, schema):
 <link rel="icon" href="../img/rotulo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="blog.css?v=6">
+<link rel="stylesheet" href="blog.css?v=7">
 <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 <script src="../tema.js?v=1"></script>
 </head><body>
@@ -147,7 +147,7 @@ def head(title, desc, canonical_rel, img, schema):
 FOOT = """<footer><div class="wrap">
 <div><strong style="color:#fff">#TQR Açaí</strong> · Sabor que refresca e energiza<br>Teresina – PI · Todos os dias, das 8h às 2h</div>
 <div>WhatsApp: <a href="{wa}" target="_blank" rel="noopener">(86) 99588-4770</a><br>Instagram: <a href="https://instagram.com/tqracai" target="_blank" rel="noopener">@tqracai</a></div>
-</div><div class="wrap" style="margin-top:16px;font-size:.8rem;gap:8px 18px;justify-content:flex-start"><a href="../politicas/termos.html">Termos de Uso</a><a href="../politicas/privacidade.html">Privacidade</a><a href="../politicas/cookies.html">Cookies</a><a href="../politicas/trocas-e-devolucoes.html">Trocas e devoluções</a></div></footer>
+</div><div class="wrap" style="margin-top:16px;font-size:.8rem;gap:8px 18px;justify-content:flex-start"><a href="../politicas/termos.html">Termos de Uso</a><a href="../politicas/privacidade.html">Privacidade</a><a href="../politicas/cookies.html">Cookies</a><a href="../politicas/trocas-e-devolucoes.html">Trocas e devoluções</a></div><div class="wrap"><p class="dev-credit">Desenvolvido por <b>MD Solution</b></p></div></footer>
 <script src="../marca-site.js?v=1" defer></script>
 <script src="../blog/menu.js" defer></script>
 <script src="../prova-social.js" data-local="blog" defer></script>

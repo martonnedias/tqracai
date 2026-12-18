@@ -535,6 +535,8 @@ mark.fill{background:var(--gold5);color:var(--pu1);padding:0 4px;border-radius:4
 .foot-links{flex-direction:row!important;margin-top:22px;padding-top:18px;border-top:1px solid rgba(var(--wh),.08);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:flex-start!important}
 .foot-links a{color:var(--muted);text-decoration:none;font-size:.82rem;display:inline-block;padding:12px 0}.foot-links a:hover{color:var(--gold2)}
 footer .copy{margin-top:12px;font-size:.74rem;opacity:.7;display:block!important}
+.dev-credit{font-size:.72rem;opacity:.85}
+.dev-credit b{font-weight:600}
 .cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:80;max-width:560px;margin:0 auto;background:rgba(var(--pu21),.97);backdrop-filter:blur(10px);border:1px solid var(--gold);border-radius:18px;padding:16px 18px;box-shadow:0 20px 50px -10px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:12px}
 .cookie[hidden]{display:none}
 .cookie p{font-size:.86rem;color:var(--text);line-height:1.5}

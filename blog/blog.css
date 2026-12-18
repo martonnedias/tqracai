@@ -124,3 +124,5 @@ html:not([data-tema]) .tema-btn .i-lua,html:not([data-tema]) .tema-sw .i-lua,htm
 @media (max-width:900px){.tema-btn.top{display:none}.nav .nav-tema{display:flex;align-items:center;min-height:48px;width:100%;padding:0 4px;background:transparent;border:0;border-bottom:1px solid rgba(var(--wh,255,255,255),.07);color:var(--text);font:inherit;font-size:1.02rem;text-align:left;cursor:pointer;justify-content:space-between}}
 html[data-tema="claro"] footer strong{color:var(--hi)!important}
 html[data-tema="claro"] footer{color:var(--muted)}
+.dev-credit{margin:14px 0 0;font-size:.72rem;opacity:.7}
+.dev-credit b{font-weight:600}

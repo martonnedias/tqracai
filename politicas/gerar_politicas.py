@@ -233,7 +233,7 @@ def page(slug, title, desc, body):
 <link rel="icon" href="../img/rotulo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../blog/blog.css?v=6">
+<link rel="stylesheet" href="../blog/blog.css?v=7">
 <style>
 .pol-nav{{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}}
 .pol-nav a{{font-size:.82rem;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px}}
@@ -260,7 +260,7 @@ mark.fill{{background:#f3cf7f;color:#2a0838;padding:0 4px;border-radius:4px;font
 <footer><div class="wrap">
 <div><strong style="color:#fff">{v('nome')}</strong> · {v('razao')} · {v('doc')}<br>{v('endereco')}</div>
 <div>WhatsApp: <a href="{WA}" target="_blank" rel="noopener">{v('whatsapp')}</a> · {v('email')}<br>{" · ".join(f'<a href="{s}.html">{t}</a>' for s, t in TITLES.items())}</div>
-</div></footer>
+</div><div class="wrap"><p class="dev-credit">Desenvolvido por <b>MD Solution</b></p></div></footer>
 <script src="../marca-site.js?v=1" defer></script>
 <script src="../blog/menu.js" defer></script>
 <script src="../prova-social.js" data-local="politicas" defer></script>

@@ -133,6 +133,9 @@ body:has(.login:not([hidden])){background:var(--bg)}
 .login .logo{width:44px;height:44px;border-radius:10px;object-fit:cover}
 .login h2{margin:0}
 .sitelink{display:block;text-align:center;font-size:.875rem}
+.dev-credit{margin:14px 0 0;text-align:center;font-size:.72rem;opacity:.65}
+.dev-credit b{font-weight:600}
+.side-credit{padding:0 8px;color:#cdbbe6}
 
 /* confirmação e aviso */
 dialog#dlg{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:24px;max-width:min(440px,92vw);width:100%;margin:auto;box-shadow:0 24px 60px -20px rgba(30,15,50,.4)}
@@ -697,6 +700,7 @@ dialog .da .btn{min-width:110px}
     <button class="btn go" type="submit">Entrar</button>
     <p class="muted" id="lMsg" role="alert"></p>
     <a class="sitelink" href="../">← Ir para o site</a>
+    <p class="dev-credit">Desenvolvido por <b>MD Solution</b></p>
   </form>
 </section>
 
@@ -784,7 +788,7 @@ dialog .da .btn{min-width:110px}
       <button class="btn" data-tab="usuarios" data-perm="*" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6l-8-3Z"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 16.5c.8-2 2.5-3 4.5-3s3.7 1 4.5 3"/></svg><span>Usuários</span></button>
       <button class="btn" data-tab="modulos" data-perm="*" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg><span>Plano e módulos</span></button>
       <button class="btn" data-tab="ajuda" data-perm="" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><path d="M12 17h.01"/></svg><span>Ajuda</span></button>
-</nav></aside>
+</nav><p class="dev-credit side-credit">Desenvolvido por <b>MD Solution</b></p></aside>
   <div class="content">
 
   <main class="wrap">

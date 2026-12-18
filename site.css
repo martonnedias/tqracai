@@ -494,7 +494,9 @@ select.sel{width:100%;background:var(--pu9);border:1px solid var(--bd);border-ra
 .sum-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed rgba(var(--wh),.12);font-size:.93rem;color:var(--muted)}
 .sum-line b{color:var(--hi);font-weight:600;white-space:nowrap}
 .sum-itens{list-style:none;margin:0;padding:2px 0 6px;border-bottom:1px dashed rgba(var(--wh),.12)}
-.sum-itens li{padding:6px 0;font-size:.93rem;line-height:1.35;color:var(--hi)}
+.sum-itens li{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;align-items:baseline;padding:7px 0;font-size:.93rem;line-height:1.35;color:var(--hi)}
+.sum-itens .si-q{color:var(--muted);white-space:nowrap}
+.sum-itens .si-v{font-weight:600;white-space:nowrap;min-width:4.6em;text-align:right}
 .sum-itens li+li{border-top:1px solid rgba(var(--wh),.06)}
 .sum-line.disc b{color:#7cf0a8}
 .sum-total{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 6px}

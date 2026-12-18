@@ -393,6 +393,15 @@ window.TQR_DEV=(function(){
         L.push(t+(+m.extra_unit>0?' (+'+brl(+m.extra_unit)+' cada)':''));});
       return L;
     }
+    function linhasSacola(){
+      var r=function(v){return Math.round(v*100)/100;};
+      if(CARRINHO)return CART.map(function(l){var p=produtoPorId(l.pid);return {n:(p?p.nome:'Item')+descOpcoes(l),q:l.q,v:r(l.q*((p?+p.preco:0)+extraUnit(l)))};});
+      var L=[];
+      if(SAB)sabIds().forEach(function(i){if(FL[i]>0){var o=SAB.opcoes.filter(function(x){return x.id===i;})[0];L.push({n:sabNome(i),q:FL[i],v:r(FL[i]*(o&&o.pr!=null?+o.pr:UN))});}});
+      else L.push({n:nome1(),q:+qty.value||0,v:r((+qty.value||0)*UN)});
+      PRODS.slice(1).forEach(function(p){if(EXTRA[p.id]>0)L.push({n:p.nome,q:EXTRA[p.id],v:r(EXTRA[p.id]*p.preco)});});
+      return L;
+    }
     function linhasTexto(){
       if(CARRINHO)return CART.length?CART.map(textoLinha):['Nenhum item ainda'];
       var q=+qty.value, t=SAB?sabIds().filter(function(i){return FL[i]>0;}).map(function(i){return FL[i]+'× '+sabNome(i);}):[q+'× '+nome1()];
@@ -428,7 +437,10 @@ window.TQR_DEV=(function(){
     // atualiza as caixas do resumo (visão local ou a do servidor)
     function pinta(v){
       var ul=document.getElementById('sumQty');ul.textContent='';
-      (Array.isArray(v.linhas)?v.linhas:[String(v.linhas)]).forEach(function(t){var li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
+      (v.linhas.length?v.linhas:[{n:'Nenhum item ainda',q:null,v:null}]).forEach(function(l){
+        var li=document.createElement('li'),n=document.createElement('span'),q=document.createElement('span'),b=document.createElement('b');
+        n.className='si-n';n.textContent=l.n;q.className='si-q';q.textContent=l.q!=null?l.q+'×':'';b.className='si-v';b.textContent=l.v!=null?brl(l.v):'';
+        li.appendChild(n);li.appendChild(q);li.appendChild(b);ul.appendChild(li);});
       document.getElementById('sumSub').textContent=brl(v.sub);
       document.getElementById('sumDiscRow').style.display=v.desc>0.009?'':'none';
       document.getElementById('sumDisc').textContent='− '+brl(v.desc);
@@ -445,11 +457,18 @@ window.TQR_DEV=(function(){
     }
     function visaoLocal(c){
       if(CARRINHO){var m0=modalidade(),e0=m0!=='retirada';
-        return {linhas:linhasTexto(),sub:c.full,desc:0,promo:'',ship:!e0?'retirada':'taxa do app',total:c.total,note:notaEntrega(m0,false,0)};}
+        return {linhas:linhasSacola(),sub:c.full,desc:0,promo:'',ship:!e0?'retirada':'taxa do app',total:c.total,note:notaEntrega(m0,false,0)};}
       var q=+qty.value, mod=modalidade(), ent=mod!=='retirada', extra=0;
       PRODS.slice(1).forEach(function(p){extra+=(EXTRA[p.id]||0)*p.preco;});
-      return {linhas:linhasTexto(),sub:c.full+extra,desc:c.full-c.total,promo:'',
+      return {linhas:linhasSacola(),sub:c.full+extra,desc:c.full-c.total,promo:'',
         ship:!ent?'retirada':(c.free?'grátis':'taxa do app'),total:c.total+extra,note:notaEntrega(mod,c.free&&ent,0)};
+    }
+    function linhasServidor(S,its){
+      var r=function(v){return Math.round(v*100)/100;};
+      var L=its.map(function(l){return {n:l.nome,q:+l.quantidade,v:l.preco!=null?r(l.quantidade*l.preco):null};});
+      ((S&&S.montagens)||[]).forEach(function(m,i){var t=montTexto({montagens:[m]})[0]||'';
+        L.push({n:t.replace(/^\d+× /,'').replace(/ \(\+.*\)$/,''),q:+m.quantidade,v:+m.extra_unit>0?r(m.quantidade*m.extra_unit):null});});
+      return L;
     }
     function visaoSim(S){
       var mod=S.modalidade, ent=mod!=='retirada', brindes=(S.brindes||[]).map(function(b){return '+ '+b.quantidade+'× '+b.nome+' (brinde)';});
@@ -457,7 +476,7 @@ window.TQR_DEV=(function(){
       if(brindes.length)promo=(promo?promo+' · ':'')+brindes.join(' · ');
       var ship=!ent?'retirada':(mod==='entrega_bairro'?(S.frete_gratis?'grátis':brl(S.taxa_entrega)):(S.frete_gratis?'grátis':'taxa do app'));
       var mt=montTexto(S),its=S.itens;
-      return {linhas:its.map(function(l){return l.quantidade+'× '+l.nome;}).concat(mt),sub:+S.subtotal+(+S.extras||0),desc:+S.desconto,promo:promo,ship:ship,
+      return {linhas:linhasServidor(S,its),sub:+S.subtotal+(+S.extras||0),desc:+S.desconto,promo:promo,ship:ship,
         total:+S.total,note:notaEntrega(mod,S.frete_gratis,S.taxa_entrega)};
     }
     function pintaCupom(S){

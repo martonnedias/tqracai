@@ -427,7 +427,8 @@ window.TQR_DEV=(function(){
     }
     // atualiza as caixas do resumo (visão local ou a do servidor)
     function pinta(v){
-      document.getElementById('sumQty').textContent=v.linhas;
+      var ul=document.getElementById('sumQty');ul.textContent='';
+      (Array.isArray(v.linhas)?v.linhas:[String(v.linhas)]).forEach(function(t){var li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
       document.getElementById('sumSub').textContent=brl(v.sub);
       document.getElementById('sumDiscRow').style.display=v.desc>0.009?'':'none';
       document.getElementById('sumDisc').textContent='− '+brl(v.desc);
@@ -444,10 +445,10 @@ window.TQR_DEV=(function(){
     }
     function visaoLocal(c){
       if(CARRINHO){var m0=modalidade(),e0=m0!=='retirada';
-        return {linhas:linhasTexto().join(' · '),sub:c.full,desc:0,promo:'',ship:!e0?'retirada':'taxa do app',total:c.total,note:notaEntrega(m0,false,0)};}
+        return {linhas:linhasTexto(),sub:c.full,desc:0,promo:'',ship:!e0?'retirada':'taxa do app',total:c.total,note:notaEntrega(m0,false,0)};}
       var q=+qty.value, mod=modalidade(), ent=mod!=='retirada', extra=0;
       PRODS.slice(1).forEach(function(p){extra+=(EXTRA[p.id]||0)*p.preco;});
-      return {linhas:linhasTexto().join(' · ').replace(/× /g,'× '),sub:c.full+extra,desc:c.full-c.total,promo:'',
+      return {linhas:linhasTexto(),sub:c.full+extra,desc:c.full-c.total,promo:'',
         ship:!ent?'retirada':(c.free?'grátis':'taxa do app'),total:c.total+extra,note:notaEntrega(mod,c.free&&ent,0)};
     }
     function visaoSim(S){
@@ -456,7 +457,7 @@ window.TQR_DEV=(function(){
       if(brindes.length)promo=(promo?promo+' · ':'')+brindes.join(' · ');
       var ship=!ent?'retirada':(mod==='entrega_bairro'?(S.frete_gratis?'grátis':brl(S.taxa_entrega)):(S.frete_gratis?'grátis':'taxa do app'));
       var mt=montTexto(S),its=S.itens;
-      return {linhas:its.map(function(l){return l.quantidade+'× '+l.nome;}).concat(mt).join(' · '),sub:+S.subtotal+(+S.extras||0),desc:+S.desconto,promo:promo,ship:ship,
+      return {linhas:its.map(function(l){return l.quantidade+'× '+l.nome;}).concat(mt),sub:+S.subtotal+(+S.extras||0),desc:+S.desconto,promo:promo,ship:ship,
         total:+S.total,note:notaEntrega(mod,S.frete_gratis,S.taxa_entrega)};
     }
     function pintaCupom(S){

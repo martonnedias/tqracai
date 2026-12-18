@@ -174,3 +174,15 @@ Janela de divulgação (promoções, cupons e avisos), configurada em Central TQ
 No site: `popup-site.js` (data-local: inicio, institucional, pedido, blog, politicas). `?popup=ver` ignora gatilho e frequência (teste); `?popup=off` desliga na visita. `pedido.html?cupom=CODIGO` preenche o cupom.
 Testes: `node tests/popup.test.js` (Playwright; simula o banco).
 
+
+## 46 · Limites de tentativas e código de pedido com sufixo (`20261122_46_limites_e_codigos_de_pedido.sql`)
+Fecha o item 3 da revisão de segurança: códigos de pedido previsíveis e consultas públicas sem limite.
+- **Código novo:** `TQR-0038-K7M2` (número da sequência + 4 caracteres aleatórios, sem 0/O/1/I/L). Pedidos antigos (`TQR-0038`) continuam valendo. O código de acesso em outro aparelho (código + chave) fica com ~18 caracteres.
+- **Limites** (tabela `tentativas_acesso`, erro `muitas_tentativas`):
+  - `acompanhar_pedido` e `pagamento_publico`: só as tentativas que FALHAM contam. 10 por número em 30 min, 40 por IP em 10 min, 400 no total em 10 min. Quem acompanha ou paga um pedido que existe nunca é limitado.
+  - `cliente_cadastrado`: 30 consultas por IP em 10 min e 600 no total.
+- IP: `cf-connecting-ip`; sem ele, o último item de `x-forwarded-for` (o primeiro pode ser falsificado).
+- Ajudantes em `app_private` (`ip_cliente`, `tentativas_excedidas`, `registrar_tentativa`, `sufixo_aleatorio`, `novo_codigo_pedido`), sem acesso para anon.
+- Desfazer: `supabase/opcional/desfazer_46_limites_e_codigos_de_pedido.sql`.
+- Pendente: limpeza periódica de `tentativas_acesso` (ex.: pg_cron apagando linhas com mais de 2 dias).
+Testes: `psql -v ON_ERROR_STOP=1 -f tests/limites-codigos.test.sql` (num Postgres descartável, nunca na loja) e `node tests/rastreio-limites.test.js`.

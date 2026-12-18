@@ -132,8 +132,8 @@ window.TQR_TURNSTILE='';</script>
               <div class="full" id="endBox" hidden>
                 <button type="button" class="btn btn-ghost" id="btnEnd">📍 Usar um endereço salvo</button>
                 <div id="endCod" hidden>
-                  <p class="hint">Para ver seus endereços salvos, informe o código de acesso de um pedido seu (ex.: {{loja.prefixo_pedido}}-0027-K7F2). Ele aparece na confirmação do pedido.</p>
-                  <div class="endcod"><input id="endCodIn" type="text" inputmode="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="{{loja.prefixo_pedido}}-0000-XXXX" aria-label="Código de acesso do pedido"><button type="button" class="btn btn-gold" id="endCodOk">Confirmar</button></div>
+                  <p class="hint">Para ver seus endereços salvos, informe o código de acesso de um pedido seu (ex.: {{loja.prefixo_pedido}}-0027-K7F2-ABCD). Ele aparece na confirmação do pedido.</p>
+                  <div class="endcod"><input id="endCodIn" type="text" inputmode="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="{{loja.prefixo_pedido}}-0000-XXXX-XXXX" aria-label="Código de acesso do pedido"><button type="button" class="btn btn-gold" id="endCodOk">Confirmar</button></div>
                 </div>
                 <p class="hint" id="endMsg" role="status" hidden></p>
                 <div id="endLista" hidden></div>
@@ -175,7 +175,8 @@ window.TQR_TURNSTILE='';</script>
 
       <aside class="order-sum" id="sumBox">
         <h3>Sua sacola</h3>
-        <div class="sum-line"><span id="sumQty">{{tema.pedido_sumqty}}</span><b id="sumSub">R$ 50,97</b></div>
+        <ul class="sum-itens" id="sumQty" aria-label="Itens do pedido"><li>{{tema.pedido_sumqty}}</li></ul>
+        <div class="sum-line"><span>Subtotal</span><b id="sumSub">R$ 50,97</b></div>
         <div class="sum-line disc" id="sumDiscRow"><span>Desconto</span><b id="sumDisc">− R$ 8,97</b></div>
         <p class="sum-promo" id="sumPromo" hidden></p>
         <div class="sum-line"><span>Entrega</span><b id="sumShip">taxa do app</b></div>

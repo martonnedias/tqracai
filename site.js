@@ -13,7 +13,7 @@ window.TQR_DEV=(function(){
 (function(){
   var MSG={
     padrao:'Olá, TQR Açaí! 💜 Vim pelo site e quero fazer meu pedido.\n\n🥤 Quantidade: __ garrafa(s) de 300 ml\n🛵 Entrega ou retirada: __\n📍 Bairro: __\n💳 Pagamento: Pix ou cartão\n\nPode me confirmar o total?',
-    combo:'Olá, TQR Açaí! 💜 Vim pelo site e quero o *Combo 3 por R$ 42*.\n\n🛵 Entrega ou retirada: __\n📍 Bairro: __\n💳 Pagamento: Pix ou cartão',
+    combo:'Olá, TQR Açaí! 💜 Vim pelo site e quero o *Combo 3 por R$ 45*.\n\n🛵 Entrega ou retirada: __\n📍 Bairro: __\n💳 Pagamento: Pix ou cartão',
     kit:'Olá, TQR Açaí! 💜 Vim pelo site e quero *5 ou mais garrafas* (R$ 14 cada + entrega grátis).\n\n🥤 Quantidade: __\n📍 Bairro: __\n💳 Pagamento: Pix ou cartão',
     contato:'Olá, TQR Açaí! 💜 Vim pelo site e tenho uma dúvida.',
     revenda:'Olá, TQR Açaí! Vim pelo site e quero saber como revender o #TQR Açaí no meu negócio.\n\n🏪 Tipo de negócio: __\n📍 Bairro: __\n📦 Quantidade estimada por semana: __'
@@ -379,7 +379,7 @@ window.TQR_DEV=(function(){
     document.getElementById('montAdd').addEventListener('click',function(){
       var h=document.getElementById('qtyHint');
       var p=PRODS.filter(function(x){return gruposDe(x.id).length&&qtdProduto(x.id)-usadoMont(x.id)>0;})[0];
-      if(!p){h.textContent=MONT.length?'Todas as garrafas já estão em uma montagem. Para montar uma diferente, diminua as garrafas de uma montagem acima.':'Aumente a quantidade de garrafas para montar.';return;}
+      if(!p){h.textContent=MONT.length?'Todas as garrafas já estão em uma montagem. Para montar outra diferente, tire uma garrafa de uma das montagens acima.':'Aumente a quantidade de garrafas para montar.';return;}
       h.textContent='';
       // a montagem nova vale para todas as garrafas que ainda estão sem montagem; reduza para separar
       MONT.push({pid:p.id,q:qtdProduto(p.id)-usadoMont(p.id),sel:{}});renderMont();update();
@@ -483,7 +483,7 @@ window.TQR_DEV=(function(){
       var m=document.getElementById('cupomMsg'), st=S&&S.cupom_status;
       if(!st||!cupomVal()){m.hidden=true;return;}
       m.hidden=false;
-      m.textContent=st==='aplicado'?'✓ Cupom aplicado: '+S.promocao.nome:(st==='invalido'?'Cupom inválido ou expirado.':'Cupom válido, mas já aplicamos a melhor promoção disponível.');
+      m.textContent=st==='aplicado'?'✓ Cupom aplicado: '+S.promocao.nome:(st==='invalido'?'Esse cupom não é válido ou já expirou. Confira o código digitado.':'Esse cupom é válido, mas já aplicamos a promoção que mais vale a pena para você.');
     }
     function simKey(){var d=digits();return JSON.stringify([itens(),montagens(),cupomVal().toLowerCase(),modalidade(),bairroId(),pagId(),d.length>=10?d:null]);}
     function simular(){
@@ -597,12 +597,12 @@ window.TQR_DEV=(function(){
     function trkTick(){
       if(!TRK.code||TRK.fim)return;
       rpc('acompanhar_pedido',{p_codigo:TRK.code,p_whatsapp:TRK.zap},8000).then(function(r){
-        if(!r||!r.encontrado){var m=document.getElementById('trkMsg');if(m&&!TRK.ok){m.hidden=false;m.textContent='Não encontramos esse pedido para esse WhatsApp. Confira o número usado no pedido.';}return;}
+        if(!r||!r.encontrado){var m=document.getElementById('trkMsg');if(m&&!TRK.ok){m.hidden=false;m.textContent='Não encontramos esse pedido para esse WhatsApp. Confira se o número é o mesmo usado no pedido.';}return;}
         TRK.ok=true; trkRender(r); trkSchedule();
         if(TRK.fim)try{localStorage.setItem('tqr_last',JSON.stringify({c:TRK.code,w:TRK.zap,t:Date.now(),f:1}));}catch(e){}
       }).catch(function(e){
         var lim=e&&e.body&&e.body.message==='muitas_tentativas';
-        var m=document.getElementById('trkMsg'); if(m){m.hidden=false;m.textContent=lim?'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.':'Não consegui atualizar agora (conexão). Tentando de novo em instantes…';}
+        var m=document.getElementById('trkMsg'); if(m){m.hidden=false;m.textContent=lim?'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.':'Sem conexão no momento. Vamos tentar de novo em instantes…';}
         trkSchedule();
       });
     }
@@ -625,7 +625,7 @@ window.TQR_DEV=(function(){
     function mostraConf(o){
       var conf=document.getElementById('conf'); if(!conf)return;
       var cod=document.getElementById('confCod'); cod.hidden=!o.code; cod.textContent=o.code?'Pedido '+o.code:'';
-      document.getElementById('confMsg').textContent=o.code?(document.getElementById('confMsg').dataset.ok||'Já estamos separando o seu pedido. A mensagem do pedido abre no nosso WhatsApp para confirmarmos valor, taxa e pagamento.'):'A mensagem do pedido está pronta no WhatsApp. Envie para confirmarmos valor, taxa e pagamento.';
+      document.getElementById('confMsg').textContent=o.code?(document.getElementById('confMsg').dataset.ok||'Recebemos o seu pedido! A mensagem abre no nosso WhatsApp para confirmarmos valor, taxa e pagamento.'):'A mensagem do pedido está pronta no WhatsApp. Toque em “Abrir confirmação no WhatsApp” e envie para confirmarmos valor, taxa e pagamento.';
       var it=document.getElementById('confItens'); it.textContent='';
       o.itens.concat([o.ent?'🛵 Entrega'+(o.bn?' – '+o.bn:''):'🏠 Retirada','💳 '+o.pagn]).forEach(function(t){var d=document.createElement('div');d.className='l';d.textContent=t.replace(/^•\s*/,'');it.appendChild(d);});
       document.getElementById('confTotal').textContent=brl(o.tot);
@@ -679,7 +679,7 @@ window.TQR_DEV=(function(){
         }else fb.hidden=true;
       }
       var tot=c?c.total:0, pt=document.getElementById('sumPts');
-      if(pt){var pts=Math.floor(tot*((window.TQR_CFG&&+window.TQR_CFG.pontos_por_real)||1));pt.hidden=!(pts>0);pt.textContent='Você ganha '+pts+' pontos neste pedido';}
+      if(pt){var pts=Math.floor(tot*((window.TQR_CFG&&+window.TQR_CFG.pontos_por_real)||1));pt.hidden=!(pts>0);pt.textContent='Você ganha '+pts+' pontos quando o pagamento for confirmado';}
       var cb=document.getElementById('cartBar');
       if(cb){document.getElementById('cbQty').textContent=q+(CARRINHO?(q===1?' item':' itens'):(q===1?' garrafa':' garrafas'));document.getElementById('cbTotal').textContent=document.getElementById('sumTotal').textContent||brl(tot);}
     }
@@ -856,8 +856,8 @@ window.TQR_DEV=(function(){
           if(!d.open||++n>180){clearInterval(t);return;}
           rpc('pagamento_publico',{p_codigo:codigo,p_whatsapp:zap,p_criar:false},6000).then(function(x){
             if(!x)return;
-            if(x.status==='aprovado'){clearInterval(t);st.textContent='Pagamento confirmado! 💜 Seu pedido já está na produção.';st.className='pix-ok';}
-            else if(x.status==='expirado'||x.status==='recusado'){clearInterval(t);st.textContent='Esse Pix expirou. Fale com a gente no WhatsApp para gerar outro.';}
+            if(x.status==='aprovado'){clearInterval(t);st.textContent='Pagamento confirmado! 💜 Já estamos cuidando do seu pedido.';st.className='pix-ok';}
+            else if(x.status==='expirado'||x.status==='recusado'){clearInterval(t);st.textContent='Esse Pix expirou ou não foi aceito. Fale com a gente no WhatsApp para gerar outro.';}
           }).catch(function(){});
         },5000);
         return true;
@@ -1054,7 +1054,7 @@ window.TQR_DEV=(function(){
           r.className='endrow';t.textContent=(e.apelido?e.apelido+' · ':'')+e.rua;sm.textContent=e.bairro+(e.complemento?' · '+e.complemento:'');t.appendChild(sm);
           ac.className='ea';u.type=x.type='button';u.textContent='Usar';x.textContent='Apagar';x.className='x';x.setAttribute('aria-label','Apagar endereço '+e.rua);
           u.addEventListener('click',function(){preencheEnd(e);});
-          x.addEventListener('click',function(){if(!window.confirm('Apagar este endereço salvo?'))return;rpc('apagar_endereco',{p_whatsapp:digits(),p_token:SESS.t,p_id:e.id},6000).then(listaEnd).catch(function(){msgEnd('Não consegui apagar agora.');});});
+          x.addEventListener('click',function(){if(!window.confirm('Apagar este endereço salvo?'))return;rpc('apagar_endereco',{p_whatsapp:digits(),p_token:SESS.t,p_id:e.id},6000).then(listaEnd).catch(function(){msgEnd('Não foi possível apagar agora. Tente de novo.');});});
           ac.appendChild(u);ac.appendChild(x);r.appendChild(t);r.appendChild(ac);box.appendChild(r);
         });
         document.getElementById('salvarEndFld').hidden=false;
@@ -1067,9 +1067,9 @@ window.TQR_DEV=(function(){
     document.getElementById('endCodOk').addEventListener('click',function(){
       var c=(document.getElementById('endCodIn').value||'').trim(); if(c.replace(/[^A-Za-z0-9]/g,'').length<8){msgEnd('Digite o código de acesso completo (ex.: '+PFX+'-0027-K7F2).');return;}
       rpc('entrar_com_codigo',{p_whatsapp:digits(),p_acesso:c},6000).then(function(tok){
-        if(!tok){msgEnd('Código de acesso incorreto. Confira no seu pedido anterior. Depois de várias tentativas erradas é preciso esperar um pouco.');return;}
+        if(!tok){msgEnd('Código de acesso incorreto. Confira o código da confirmação de um pedido anterior. Se errar várias vezes, espere um pouco antes de tentar de novo.');return;}
         SESS={w:digits(),t:tok};guardaSess();document.getElementById('endCod').hidden=true;document.getElementById('endCodIn').value='';msgEnd('');listaEnd();
-      }).catch(function(){msgEnd('Não consegui confirmar agora. Confira o código e tente de novo; após várias tentativas erradas é preciso esperar um pouco.');});
+      }).catch(function(){msgEnd('Não foi possível confirmar agora. Confira o código e tente de novo. Se errar várias vezes, espere um pouco antes de tentar outra vez.');});
     });
     function salvarEnderecoSeQuiser(){
       if(!sessOk()||!f.elements.rua.value.trim()||document.getElementById('salvarEndFld').hidden||!document.getElementById('salvarEnd').checked||tipo()!=='entrega')return;
@@ -1290,10 +1290,10 @@ window.TQR_DEV=(function(){
     document.getElementById('ptOk').addEventListener('click',function(){
       var c=(document.getElementById('ptCod').value||'').trim(); if(c.replace(/[^A-Za-z0-9]/g,'').length<8){say('Digite o código de acesso completo (ex.: '+PFX+'-0027-K7F2).');return;}
       rpcP('entrar_com_codigo',{p_whatsapp:dg(),p_acesso:c}).then(function(tok){
-        if(!tok){say('Código de acesso incorreto. Confira no seu pedido anterior. Depois de várias tentativas erradas é preciso esperar um pouco.');return;}
+        if(!tok){say('Código de acesso incorreto. Confira o código da confirmação de um pedido anterior. Se errar várias vezes, espere um pouco antes de tentar de novo.');return;}
         window.TQR_DEV.set(dg(),tok,90);codRow.hidden=true;say('');
-        consulta(tok).catch(function(){say('Não consegui consultar agora. Tente de novo.');});
-      }).catch(function(){say('Não consegui confirmar agora. Confira o código e tente de novo; após várias tentativas erradas é preciso esperar um pouco.');});
+        consulta(tok).catch(function(){say('Não foi possível consultar agora. Tente de novo.');});
+      }).catch(function(){say('Não foi possível confirmar agora. Confira o código e tente de novo. Se errar várias vezes, espere um pouco antes de tentar outra vez.');});
     });
     // aparelho já reconhecido: os pontos aparecem sozinhos quando a seção entra na tela
     (function(){

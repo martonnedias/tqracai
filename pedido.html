@@ -53,7 +53,7 @@ window.TQR_TURNSTILE='';</script>
     <div class="p-head">
       <span class="eyebrow">Cardápio</span>
       <h1>Monte a sua <span class="script gold">sacola</span></h1>
-      <p class="lead">Escolha o que quer, confira no carrinho, diga onde entregar e envie. Leva cerca de 1 minuto, e nada é cobrado agora.</p>
+      <p class="lead">Escolha o que quer na sacola, confira no carrinho, diga como quer receber e envie. Leva cerca de 1 minuto, e nada é cobrado agora.</p>
       <p class="hint" id="horaNote" role="status" hidden></p>
     </div>
     <div class="p-steps" id="pSteps" role="tablist" aria-label="Etapas do pedido" hidden>
@@ -133,7 +133,7 @@ window.TQR_TURNSTILE='';</script>
                 <button type="button" class="btn btn-ghost" id="btnEnd">📍 Usar um endereço salvo</button>
                 <div id="endCod" hidden>
                   <p class="hint">Para ver seus endereços salvos, informe o código de acesso de um pedido seu (ex.: TQR-0027-K7F2-ABCD). Ele aparece na confirmação do pedido.</p>
-                  <div class="endcod"><input id="endCodIn" type="text" inputmode="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TQR-0000-XXXX-XXXX" aria-label="Código de acesso do pedido"><button type="button" class="btn btn-gold" id="endCodOk">Confirmar</button></div>
+                  <div class="endcod"><input id="endCodIn" type="text" inputmode="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TQR-0000-XXXX-XXXX" aria-label="Código de acesso do pedido"><button type="button" class="btn btn-gold" id="endCodOk">Confirmar código</button></div>
                 </div>
                 <p class="hint" id="endMsg" role="status" hidden></p>
                 <div id="endLista" hidden></div>
@@ -148,7 +148,7 @@ window.TQR_TURNSTILE='';</script>
               </div>
             </div>
             <details class="loyal full" id="loyalBox">
-              <summary>Cadastro para o programa de fidelidade <small>(opcional)</small></summary>
+              <summary>Cadastro no programa de pontos <small>(opcional)</small></summary>
               <p class="loyal-note">Guardamos seus dados para os seus pontos e o brinde de aniversário. <a href="pontos.html" target="_blank" rel="noopener" style="color:var(--gold2)">Veja como funciona</a>.</p>
               <div class="grid2">
                 <label class="fld">Data de nascimento<input type="date" name="nasc" autocomplete="bday"></label>
@@ -177,11 +177,11 @@ window.TQR_TURNSTILE='';</script>
         <h3>Sua sacola</h3>
         <ul class="sum-itens" id="sumQty" aria-label="Itens do pedido"><li>3 garrafas de 300 ml</li></ul>
         <div class="sum-line"><span>Subtotal</span><b id="sumSub">R$ 50,97</b></div>
-        <div class="sum-line disc" id="sumDiscRow"><span>Desconto</span><b id="sumDisc">− R$ 8,97</b></div>
+        <div class="sum-line disc" id="sumDiscRow"><span>Desconto</span><b id="sumDisc">− R$ 5,97</b></div>
         <p class="sum-promo" id="sumPromo" hidden></p>
         <div class="sum-line"><span>Entrega</span><b id="sumShip">taxa do app</b></div>
         <div class="fre" id="freBox" hidden><span id="freTxt"></span><div class="tr"><i id="freBar" style="width:0"></i></div></div>
-        <div class="sum-total"><span>Total</span><b id="sumTotal">R$ 42,00</b></div>
+        <div class="sum-total"><span>Total</span><b id="sumTotal">R$ 45,00</b></div>
         <p class="sum-pts" id="sumPts" hidden></p>
         <p class="sum-note" id="sumNote">A taxa de entrega é a do aplicativo e é confirmada no WhatsApp.</p>
         <div class="hp" aria-hidden="true"><label>Deixe em branco<input type="text" name="site_url" tabindex="-1" autocomplete="off"></label></div>
@@ -194,7 +194,7 @@ window.TQR_TURNSTILE='';</script>
       <div class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg></div>
       <h2>Pedido <span class="script gold">recebido!</span></h2>
       <p class="cod" id="confCod" hidden></p>
-      <p class="lead" id="confMsg" data-ok="Já estamos separando o seu açaí. A mensagem do pedido abre no nosso WhatsApp para confirmarmos valor, taxa e pagamento.">Já estamos separando o seu açaí. A mensagem do pedido abre no nosso WhatsApp para confirmarmos valor, taxa e pagamento.</p>
+      <p class="lead" id="confMsg" data-ok="Recebemos o seu pedido! A mensagem abre no nosso WhatsApp para confirmarmos valor, taxa e pagamento. Se ela não abrir, toque em “Abrir confirmação no WhatsApp”.">Recebemos o seu pedido! A mensagem abre no nosso WhatsApp para confirmarmos valor, taxa e pagamento. Se ela não abrir, toque em “Abrir confirmação no WhatsApp”.</p>
       <ol class="tl" id="trkList" aria-label="Acompanhe o pedido">
         <li class="on"><i>✓</i><span><b>Pedido recebido</b>Agora mesmo</span></li>
         <li><i>2</i><span><b>Confirmação no WhatsApp</b>Valor, taxa e pagamento</span></li>
@@ -224,7 +224,7 @@ window.TQR_TURNSTILE='';</script>
 </section>
 </main>
 
-<div class="cartbar" id="cartBar"><div class="cb-l"><small id="cbQty">3 garrafas</small><b id="cbTotal">R$ 42,00</b></div><a class="btn btn-gold" href="#sumBox">Finalizar <span aria-hidden="true">→</span></a></div>
+<div class="cartbar" id="cartBar"><div class="cb-l"><small id="cbQty">3 garrafas</small><b id="cbTotal">R$ 45,00</b></div><a class="btn btn-gold" href="#sumBox">Finalizar <span aria-hidden="true">→</span></a></div>
 
 <footer>
   <div class="wrap foot-links"><a href="politicas/termos.html">Termos de Uso</a><a href="politicas/privacidade.html">Privacidade</a><a href="politicas/cookies.html">Cookies</a><a href="politicas/trocas-e-devolucoes.html">Trocas e devoluções</a><a href="#" id="cookiePrefs">Preferências de cookies</a></div>
@@ -237,7 +237,7 @@ window.TQR_TURNSTILE='';</script>
 </div>
 
 <script src="marca-site.js?v=f7f3691c" defer></script>
-<script src="site.js?v=b0455440" defer></script>
+<script src="site.js?v=a085c86e" defer></script>
 <script src="efeitos.js?v=1" defer></script>
 <dialog id="optDlg" class="opt-dlg" aria-label="Escolha as opções"></dialog>
 <dialog id="pixDlg" style="max-width:380px;width:92vw;border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--text);padding:22px">

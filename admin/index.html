@@ -983,7 +983,7 @@ dialog .da .btn{min-width:110px}
         <h3>Gateway</h3>
         <div class="row"><label>Modo <select id="pagGwSel"><option value="nenhum">Desligado (Pix manual)</option><option value="teste">Teste (simulado, sem dinheiro)</option><option value="asaas">Asaas</option></select></label>
           <button class="btn sm go" id="pagGwSalvar" type="button">Salvar modo</button></div>
-        <p class="muted">As chaves do gateway ficam só nos segredos da função de borda <b>pagamentos</b> (veja supabase/LEIA-ME.md); nunca aqui. No site, o Pix online só aparece quando o modo não é "Desligado".</p>
+        <p class="muted">As chaves do gateway ficam guardadas em local protegido do sistema, nunca aqui no painel. No site, o Pix online só aparece quando o modo não é "Desligado".</p>
       </div>
       <h3>Pedidos aguardando pagamento</h3>
       <div class="list" id="pagPend"></div>
@@ -1271,7 +1271,7 @@ dialog .da .btn{min-width:110px}
             <label class="fld">Nome do recebedor <small>(até 25 letras, sem acento)</small><input data-chave="pix_nome" type="text" maxlength="25" autocomplete="off" placeholder="TQR ACAI"></label>
             <label class="fld">Cidade <small>(até 15 letras, sem acento)</small><input data-chave="pix_cidade" type="text" maxlength="15" autocomplete="off" placeholder="TERESINA"></label>
           </div>
-          <label class="chk"><input data-chave="exigir_codigo_entrega" data-bool="1" type="checkbox"><span>Exigir o código do cliente para marcar "Entregue" <small class="muted">(desligado: o código é conferido se informado, mas pode concluir sem ele)</small></span></label>
+          <label class="chk"><input data-chave="exigir_codigo_entrega" data-bool="1" type="checkbox"><span>Exigir o código de entrega para marcar "Entregue" <small class="muted">(desligado: o código é conferido se informado, mas pode concluir sem ele)</small></span></label>
           <b>Aviso no topo do site</b>
           <div class="grid2">
             <label class="fld">Texto do aviso<input data-chave="aviso_site" type="text" maxlength="160" placeholder="Ex.: Hoje fechamos às 22h"></label>
@@ -1640,7 +1640,7 @@ dialog .da .btn{min-width:110px}
   <form class="dlg-c" id="deForm" autocomplete="off" novalidate>
     <h3 id="dlgEntregaT">Concluir entrega</h3>
     <div class="de" id="deInfo"></div>
-    <label class="fld">Código do cliente <small id="deDica">(opcional)</small><input id="deCod" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4 dígitos"></label>
+    <label class="fld">Código de entrega do cliente <small id="deDica">(opcional)</small><input id="deCod" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4 dígitos"></label>
     <p class="muted" id="deAviso" role="note">Peça ao cliente o código que aparece no acompanhamento do pedido ou no WhatsApp.</p>
     <div class="da"><button class="btn" type="button" id="deNo">Voltar</button><button class="btn go" type="submit" id="deYes">Concluir</button></div>
   </form>
@@ -1962,7 +1962,7 @@ dialog .da .btn{min-width:110px}
   function loadPedidos(){
     sb.from('pedidos').select('id,codigo,status,total,forma_pagamento,endereco,bairro,observacao,origem,criado_em,atualizado_em,motivo_cancelamento,detalhe_cancelamento,modalidade,subtotal,desconto,taxa_entrega,cupom,extras,montagens,codigo_entrega,entrega_codigo_ok,clientes(nome,whatsapp),itens_pedido(quantidade,nome_produto,brinde,preco_unitario,subtotal)')
       .order('criado_em',{ascending:false}).limit(300).then(function(r){
-        if(r.error){toast('Não consegui carregar os pedidos.',true);return;}
+        if(r.error){toast('Não consegui carregar os pedidos. Tente de novo.',true);return;}
         avisar(r.data||[]);pedidos=r.data||[];renderPedidos();badgePedidos();if(tabAtual==='inicio')desenhaVivo();if(tabAtual==='pedidos')desenhaMini();
       });
   }
@@ -2079,7 +2079,7 @@ dialog .da .btn{min-width:110px}
       yes.disabled=true;
       sb.rpc('admin_cancelar_pedido',{p_pedido:p.id,p_motivo:sel.value,p_detalhe:det||null}).then(function(r){
         yes.disabled=false;
-        if(r.error){toast(/ja_cancelado/.test(r.error.message||'')?'Este pedido já estava cancelado.':/nao_autorizado|sem_permissao/.test(r.error.message||'')?'Você não tem permissão para cancelar pedidos.':'Não consegui cancelar o pedido.',true);return;}
+        if(r.error){toast(/ja_cancelado/.test(r.error.message||'')?'Este pedido já estava cancelado.':/nao_autorizado|sem_permissao/.test(r.error.message||'')?'Você não tem permissão para cancelar pedidos.':'Não consegui cancelar o pedido. Tente de novo.',true);return;}
         d.close();toast(p.codigo+': pedido cancelado.');loadPedidos();loadResumo();
       });
     };
@@ -2125,7 +2125,7 @@ dialog .da .btn{min-width:110px}
       if(!hl.hidden){hl.hidden=true;return;}
       sb.from('pedido_eventos').select('status,em').eq('pedido_id',p.id).order('em').then(function(r){
         hl.textContent='';
-        if(r.error){toast('Não consegui carregar o histórico.',true);return;}
+        if(r.error){toast('Não consegui carregar o histórico. Tente de novo.',true);return;}
         (r.data||[]).forEach(function(ev){hl.appendChild(el('span',null,hora(ev.em)+' · '+(LABEL[ev.status]||ev.status)));});
         hl.hidden=false;
       });
@@ -2163,7 +2163,7 @@ dialog .da .btn{min-width:110px}
     vi.oninput=gera;
     sb.rpc('obter_pix_loja').then(function(r){
       pix=r.data;
-      if(r.error||!pix||!pix.chave){av.textContent='A chave Pix da loja ainda não foi cadastrada. Peça ao dono para preencher em Configurações > Funcionamento > Pix da loja.';return;}
+      if(r.error||!pix||!pix.chave){av.textContent='A chave Pix da loja ainda não foi cadastrada. Peça ao dono para preencher em Configurações > Loja e site > Pix da loja.';return;}
       av.textContent='Confira o valor. O cliente paga pelo app do banco e o valor já vem preenchido. Depois de receber, marque o pedido como pago.';gera();
     });
     $('#pxNo').onclick=function(){d.close();};
@@ -2192,7 +2192,7 @@ dialog .da .btn{min-width:110px}
           else if(/codigo_incorreto/.test(m)){toast('Código incorreto. Confira com o cliente.',true);cod.select();}
           else if(/status_invalido/.test(m)){d.close();toast('Este pedido já foi concluído ou cancelado.',true);loadPedidos();}
           else if(/nao_autorizado|sem_permissao/.test(m))toast('Você não tem permissão para concluir entregas.',true);
-          else toast('Não consegui concluir o pedido.',true);
+          else toast('Não consegui concluir o pedido. Tente de novo.',true);
           return;}
         d.close();toast(p.codigo+': '+LABEL.entregue+(r.data?' (código conferido)':''));loadPedidos();loadResumo();
       });
@@ -2204,7 +2204,7 @@ dialog .da .btn{min-width:110px}
     btn.disabled=true;
     sb.from('pedidos').update({status:status}).eq('id',p.id).then(function(r){
       btn.disabled=false;
-      if(r.error){toast(/pagamento_nao_confirmado/.test(r.error.message||'')?'Confirme o pagamento na tela Pagamentos antes.':'Não consegui atualizar o pedido.',true);return;}
+      if(r.error){toast(/pagamento_nao_confirmado/.test(r.error.message||'')?'Confirme o pagamento na tela Pagamentos antes.':'Não consegui atualizar o pedido. Tente de novo.',true);return;}
       toast(p.codigo+': '+LABEL[status]);loadPedidos();loadResumo();
     });
   }
@@ -2314,7 +2314,7 @@ dialog .da .btn{min-width:110px}
       p_modalidade:m,p_cupom:$('#nCupom').value.trim()||null,p_observacao:$('#nObs').value.trim()||null})
     .then(function(r){
       b.disabled=false;
-      if(r.error){var mg=r.error.message||'';var me=/estoque_insuficiente:([^:]*):(\d+)/.exec(mg);toast(me?('Estoque pronto insuficiente: só há '+me[2]+' de '+me[1]+'.'):mg.indexOf('sabor_obrigatorio')>=0?'Escolha o sabor de cada garrafa (use + Montagem).':mg.indexOf('nome_obrigatorio')>=0?'Cliente novo: informe o nome.':(mg.indexOf('whatsapp_invalido')>=0?'WhatsApp inválido.':(mg.indexOf('quantidade_invalida')>=0?'Quantidade fora do permitido.':'Não consegui criar o pedido.')),true);return;}
+      if(r.error){var mg=r.error.message||'';var me=/estoque_insuficiente:([^:]*):(\d+)/.exec(mg);toast(me?('Estoque pronto insuficiente: só há '+me[2]+' de '+me[1]+'.'):mg.indexOf('sabor_obrigatorio')>=0?'Escolha o sabor de cada garrafa (use + Montagem).':mg.indexOf('nome_obrigatorio')>=0?'Cliente novo: informe o nome.':(mg.indexOf('whatsapp_invalido')>=0?'WhatsApp inválido.':(mg.indexOf('quantidade_invalida')>=0?'Quantidade fora do permitido.':'Não consegui criar o pedido. Tente de novo.')),true);return;}
       var row=r.data&&r.data[0];toast('Pedido '+(row?row.pedido_codigo+' criado: '+brl(row.pedido_total):'criado'));
       $('#formNovo').reset();montaNovo();loadAll();
     });
@@ -2379,7 +2379,7 @@ dialog .da .btn{min-width:110px}
     var b=$('#bGo');b.disabled=true;
     sb.rpc('admin_venda_balcao',{p_itens:x.itens,p_forma:$('#bPag').value,p_whatsapp:$('#bWhats').value.trim()||null,p_nome:$('#bNome').value.trim()||null,p_montagens:NG.length?x.montagens:undefined,p_cupom:$('#bCupom').value.trim()||null}).then(function(r){
       b.disabled=false;
-      if(r.error){var mg=r.error.message||'',me=/estoque_insuficiente:([^:]*):(\d+)/.exec(mg);toast(me?('Estoque pronto insuficiente: só há '+me[2]+' de '+me[1]+'.'):/nome_obrigatorio/.test(mg)?'Cliente novo: informe o nome.':/whatsapp_invalido/.test(mg)?'WhatsApp inválido.':/nao_autorizado|sem_permissao/.test(mg)?'Sem permissão para lançar venda.':'Não consegui lançar a venda.',true);return;}
+      if(r.error){var mg=r.error.message||'',me=/estoque_insuficiente:([^:]*):(\d+)/.exec(mg);toast(me?('Estoque pronto insuficiente: só há '+me[2]+' de '+me[1]+'.'):/nome_obrigatorio/.test(mg)?'Cliente novo: informe o nome.':/whatsapp_invalido/.test(mg)?'WhatsApp inválido.':/nao_autorizado|sem_permissao/.test(mg)?'Sem permissão para lançar venda.':'Não consegui lançar a venda. Tente de novo.',true);return;}
       var row=r.data&&r.data[0];toast('Venda '+(row?row.pedido_codigo+' lançada: '+brl(row.pedido_total):'lançada')+'.');
       BQ={};$('#formBalcao').reset();montaBalcao();loadAll();
     });
@@ -2398,7 +2398,7 @@ dialog .da .btn{min-width:110px}
       });
     });
   }
-  function msgFoto(e){var m=String(e&&e.message||'');return m==='tipo'?'Use JPG, PNG ou WebP.':(m==='tamanho'?'A imagem passa de 2 MB.':'Não consegui enviar a imagem.');}
+  function msgFoto(e){var m=String(e&&e.message||'');return m==='tipo'?'Use JPG, PNG ou WebP.':(m==='tamanho'?'A imagem passa de 2 MB.':'Não consegui enviar a imagem. Tente de novo.');}
 
   // ===== Produtos =====
   var categoriasProd=[];
@@ -2419,20 +2419,20 @@ dialog .da .btn{min-width:110px}
       var ac=el('div','acts'),sv=el('button','btn sm go','Salvar');sv.type='button';
       sv.addEventListener('click',function(){
         sb.from('categorias_produto').update({nome:nm[1].value.trim(),ordem:parseInt(od[1].value,10)||0,ativo:cb.checked}).eq('id',c.id).then(function(x){
-          if(x.error){toast(/duplicate|unique/i.test(x.error.message||'')?'Já existe uma categoria com esse nome.':'Não consegui salvar a categoria.',true);return;}
+          if(x.error){toast(/duplicate|unique/i.test(x.error.message||'')?'Já existe uma categoria com esse nome.':'Não consegui salvar a categoria. Tente de novo.',true);return;}
           toast('Categoria salva.');loadProdutos();});
       });
       var dl=el('button','btn sm danger','Excluir categoria');dl.type='button';
       dl.addEventListener('click',function(){var np=catalogo.produtos.filter(function(p){return p.categoria_id===c.id;}).length;
         confirmar('Excluir a categoria "'+c.nome+'"?',[np?np+' produto(s) ficam sem categoria (não são apagados).':'Nenhum produto usa esta categoria.','Para só esconder do site, desmarque "Aparece no site".'],'Sim, excluir',true).then(function(y){if(!y)return;
-          sb.rpc('admin_excluir_categoria',{p_id:c.id}).then(function(x){if(x.error){toast('Não consegui excluir a categoria.',true);return;}toast('Categoria excluída.');loadProdutos();});});});
+          sb.rpc('admin_excluir_categoria',{p_id:c.id}).then(function(x){if(x.error){toast('Não consegui excluir a categoria. Tente de novo.',true);return;}toast('Categoria excluída.');loadProdutos();});});});
       ac.appendChild(sv);ac.appendChild(dl);ed.appendChild(ac);n.appendChild(ed);box.appendChild(n);
     });
   }
   $('#formCat').addEventListener('submit',function(e){
     e.preventDefault();
     sb.from('categorias_produto').insert({nome:$('#catNome').value.trim(),ordem:parseInt($('#catOrdem').value,10)||0}).then(function(r){
-      if(r.error){toast(/duplicate|unique/i.test(r.error.message||'')?'Já existe uma categoria com esse nome.':'Não consegui criar a categoria.',true);return;}
+      if(r.error){toast(/duplicate|unique/i.test(r.error.message||'')?'Já existe uma categoria com esse nome.':'Não consegui criar a categoria. Tente de novo.',true);return;}
       toast('Categoria criada.');$('#formCat').reset();loadProdutos();});
   });
   function loadProdutos(){
@@ -2441,7 +2441,7 @@ dialog .da .btn{min-width:110px}
   function carregaProdutos(){
     sb.from('produtos').select('*').order('ordem').order('criado_em').then(function(r){
       var box=$('#listProd');box.textContent='';
-      if(r.error){toast('Não consegui carregar os produtos.',true);return;}
+      if(r.error){toast('Não consegui carregar os produtos. Tente de novo.',true);return;}
       catalogo.produtos=r.data||[];custoSpan={};SA_PROD.badge('cat',(r.data||[]).length);renderCategorias();
       (r.data||[]).forEach(function(p){
         var n=el('article','ped');
@@ -2474,7 +2474,7 @@ dialog .da .btn{min-width:110px}
             // só grava o que mudou nesta tela: uma tela aberta há tempo não desfaz alterações feitas em outro lugar
             Object.keys(campos).forEach(function(k){if(k!=='foto_url'&&String(campos[k]==null?'':campos[k])===String(p[k]==null?'':p[k]))delete campos[k];});
             if(!Object.keys(campos).length){toast('Nada mudou neste produto.');return;}
-            sb.from('produtos').update(campos).eq('id',p.id).then(function(x){if(x.error){toast('Não consegui salvar o produto.',true);return;}toast('Produto salvo.');loadProdutos();});
+            sb.from('produtos').update(campos).eq('id',p.id).then(function(x){if(x.error){toast('Não consegui salvar o produto. Tente de novo.',true);return;}toast('Produto salvo.');loadProdutos();});
           }
           function com(url){
             if(antes!==novo){confirmar('Alterar o preço?',[nm[1].value.trim(),brl(antes)+'  →  '+brl(novo),'Vale para os próximos pedidos; promoções são recalculadas.'],'Sim, alterar').then(function(ok){if(ok)grava(url);});}
@@ -2504,7 +2504,7 @@ dialog .da .btn{min-width:110px}
   $('#formProd').addEventListener('submit',function(e){
     e.preventDefault();
     sb.from('produtos').insert({nome:$('#prNome').value.trim(),preco:+$('#prPreco').value,volume_ml:parseInt($('#prVol').value,10)||null,ordem:(catalogo.produtos.length||0)}).then(function(r){
-      if(r.error){toast('Não consegui adicionar o produto.',true);return;}toast('Produto adicionado. Abra "Editar produto" para incluir foto e descrição.');$('#formProd').reset();SA_PROD.mostra('cat');loadProdutos();});
+      if(r.error){toast('Não consegui adicionar o produto. Tente de novo.',true);return;}toast('Produto adicionado. Abra "Editar produto" para incluir foto e descrição.');$('#formProd').reset();SA_PROD.mostra('cat');loadProdutos();});
   });
 
   var SA_PROD=subAbas('#tab-produtos',[{id:'cat',rot:'Catálogo',sel:['#listProd']},{id:'categorias',rot:'Categorias',sel:['#boxCats']},{id:'novo',rot:'Novo produto',sel:['#formProd']}]);
@@ -2585,7 +2585,7 @@ dialog .da .btn{min-width:110px}
     loadCatalogo().then(function(){
       sb.from('promocoes').select('*').order('criado_em').then(function(r){
         var box=$('#listPromo');box.textContent='';
-        if(r.error){toast('Não consegui carregar as promoções.',true);return;}
+        if(r.error){toast('Não consegui carregar as promoções. Tente de novo.',true);return;}
         promos=r.data||[];
         if(!promos.length)box.appendChild(el('p','empty','Nenhuma promoção cadastrada.'));
         promos.forEach(function(p){
@@ -2595,8 +2595,8 @@ dialog .da .btn{min-width:110px}
           n.appendChild(el('span','muted',(p.publica?'Aparece no site':'Não aparece no site')+' · usos '+p.usos));
           var ac=el('div','acts'),ed=el('button','btn sm','Editar'),tg=el('button','btn sm',p.ativo?'Pausar':'Ativar'),dl=el('button','btn sm danger','Excluir');ed.type=tg.type=dl.type='button';
           ed.addEventListener('click',function(){abrirPromo(p);});
-          tg.addEventListener('click',function(){confirmar((p.ativo?'Pausar':'Ativar')+' promoção?',[p.nome],'Sim').then(function(ok){if(ok)sb.from('promocoes').update({ativo:!p.ativo}).eq('id',p.id).then(function(x){if(x.error){toast('Não consegui alterar.',true);return;}toast('Promoção atualizada.');loadPromocoes();});});});
-          dl.addEventListener('click',function(){confirmar('Excluir promoção?',[p.nome,'Pedidos antigos continuam com o desconto que já tiveram.'],'Excluir',true).then(function(ok){if(ok)sb.from('promocoes').delete().eq('id',p.id).then(function(x){if(x.error){toast('Não consegui excluir.',true);return;}toast('Promoção excluída.');loadPromocoes();});});});
+          tg.addEventListener('click',function(){confirmar((p.ativo?'Pausar':'Ativar')+' promoção?',[p.nome],'Sim').then(function(ok){if(ok)sb.from('promocoes').update({ativo:!p.ativo}).eq('id',p.id).then(function(x){if(x.error){toast('Não consegui alterar. Tente de novo.',true);return;}toast('Promoção atualizada.');loadPromocoes();});});});
+          dl.addEventListener('click',function(){confirmar('Excluir promoção?',[p.nome,'Pedidos antigos continuam com o desconto que já tiveram.'],'Excluir',true).then(function(ok){if(ok)sb.from('promocoes').delete().eq('id',p.id).then(function(x){if(x.error){toast('Não consegui excluir. Tente de novo.',true);return;}toast('Promoção excluída.');loadPromocoes();});});});
           ac.appendChild(ed);ac.appendChild(tg);ac.appendChild(dl);n.appendChild(ac);box.appendChild(n);
         });
       });
@@ -2638,7 +2638,7 @@ dialog .da .btn{min-width:110px}
       $('#pmGo').disabled=true;
       q.then(function(r){
         $('#pmGo').disabled=false;
-        if(r.error){var m=String(r.error.message||'');toast(m.indexOf('regra_invalida')>=0?'Confira os campos da regra.':(m.indexOf('cupom_nao_pode_ser_publico')>=0?'Cupom não pode aparecer no site.':(r.error.code==='23505'?'Esse código de cupom já existe.':'Não consegui salvar a promoção.')),true);return;}
+        if(r.error){var m=String(r.error.message||'');toast(m.indexOf('regra_invalida')>=0?'Confira os campos da regra.':(m.indexOf('cupom_nao_pode_ser_publico')>=0?'Cupom não pode aparecer no site.':(r.error.code==='23505'?'Esse código de cupom já existe.':'Não consegui salvar a promoção. Tente de novo.')),true);return;}
         toast('Promoção salva.');SA_PROMO.mostra('lista');loadPromocoes();
       });
     }
@@ -2651,7 +2651,7 @@ dialog .da .btn{min-width:110px}
   $('#cOrdem').addEventListener('change',renderClientes);
   function loadClientes(){
     sb.from('v_clientes_resumo').select('*').order('ultimo_pedido',{ascending:false,nullsFirst:false}).limit(500).then(function(r){
-      if(r.error){toast('Não consegui carregar os clientes.',true);return;}clientes=r.data||[];renderClientes();
+      if(r.error){toast('Não consegui carregar os clientes. Tente de novo.',true);return;}clientes=r.data||[];renderClientes();
       sb.from('v_saldo_pontos').select('cliente_id,saldo').then(function(x){
         if(x.error)return;var m={};(x.data||[]).forEach(function(k){m[k.cliente_id]=k.saldo;});
         clientes.forEach(function(c){c.saldo=m[c.id];});renderClientes();});
@@ -2698,12 +2698,12 @@ dialog .da .btn{min-width:110px}
       eb.addEventListener('click',function(){
         if(!el2.hidden){el2.hidden=true;return;}
         sb.from('enderecos_cliente').select('id,apelido,rua,complemento,bairro').eq('cliente_id',c.id).eq('ativo',true).order('criado_em',{ascending:false}).then(function(x){
-          el2.textContent='';if(x.error){toast('Não consegui carregar os endereços.',true);return;}
+          el2.textContent='';if(x.error){toast('Não consegui carregar os endereços. Tente de novo.',true);return;}
           if(!(x.data||[]).length)el2.appendChild(el('span',null,'Nenhum endereço salvo.'));
           (x.data||[]).forEach(function(e){
             var l=el('div','row'),t=el('span',null,(e.apelido?e.apelido+' · ':'')+e.rua+(e.complemento?', '+e.complemento:'')+' – '+e.bairro);t.style.flex='1';l.appendChild(t);
             if(can('clientes.editar')){var rm=el('button','btn sm danger','Remover');rm.type='button';rm.addEventListener('click',function(){confirmar('Remover endereço?',[e.rua+' – '+e.bairro],'Remover',true).then(function(ok){
-              if(ok)sb.from('enderecos_cliente').update({ativo:false,padrao:false}).eq('id',e.id).then(function(y){if(y.error){toast('Não consegui remover.',true);return;}toast('Endereço removido.');l.remove();});});});l.appendChild(rm);}
+              if(ok)sb.from('enderecos_cliente').update({ativo:false,padrao:false}).eq('id',e.id).then(function(y){if(y.error){toast('Não consegui remover. Tente de novo.',true);return;}toast('Endereço removido.');l.remove();});});});l.appendChild(rm);}
             el2.appendChild(l);
           });
           el2.hidden=false;
@@ -2723,7 +2723,7 @@ dialog .da .btn{min-width:110px}
     contador_ajuste:'Ajuste do contador',pontos_por_real:'Pontos por R$ 1',pontos_por_brinde:'Pontos por brinde',aniversario_pontos:'Pontos do aniversário',novidades_ativo:'Selo "Novo"',novidades_dias:'Dias com o selo',novidades_ocultas:'Itens sem selo'};
   function loadConfig(){
     sb.from('configuracoes').select('chave,valor').then(function(r){
-      if(r.error){toast('Não consegui carregar as configurações.',true);return;}
+      if(r.error){toast('Não consegui carregar as configurações. Tente de novo.',true);return;}
       cfgOriginal={};(r.data||[]).forEach(function(x){cfgOriginal[x.chave]=x.valor;});
       document.querySelectorAll('.cfgform [data-chave]').forEach(function(i){
         var v=cfgOriginal[i.dataset.chave];if(v==null)return;
@@ -2759,7 +2759,7 @@ dialog .da .btn{min-width:110px}
     var b=$('#licAgora');b.disabled=true;
     sb.rpc('admin_sincronizar_agora').then(function(r){b.disabled=false;
       if(r.error){toast(licErro(r.error),true);return;}
-      licRender(r.data);toast(r.data&&r.data.erro?'Não foi possível confirmar agora.':'Licença verificada.',!!(r.data&&r.data.erro));});
+      licRender(r.data);toast(r.data&&r.data.erro?'Não foi possível confirmar agora. Tente de novo.':'Licença verificada.',!!(r.data&&r.data.erro));});
   });
   $('#licBannerGo').addEventListener('click',function(){abrirAba('config');showCfg('licenca');});
   var CFG_FORM=['loja','pedidos','empresa','novidades'];
@@ -2801,7 +2801,7 @@ dialog .da .btn{min-width:110px}
   function loadPagamentos(){
     sb.from('formas_pagamento').select('*').order('ordem').order('nome').then(function(r){
       var box=$('#listPag');box.textContent='';
-      if(r.error){toast('Não consegui carregar as formas de pagamento.',true);return;}
+      if(r.error){toast('Não consegui carregar as formas de pagamento. Tente de novo.',true);return;}
       (r.data||[]).forEach(function(f){
         var n=el('article','ped');n.appendChild(el('b',null,f.nome+' ('+f.id+')'));
         var a=campo('Nome','text',f.nome,{maxlength:40,required:''}),t=campo('Taxa %','number',f.taxa_percentual,{min:0,max:100,step:'0.01'}),
@@ -2813,7 +2813,7 @@ dialog .da .btn{min-width:110px}
         var ac=el('div','acts'),sv=el('button','btn sm go','Salvar');sv.type='button';
         sv.addEventListener('click',function(){
           sb.from('formas_pagamento').update({nome:a[1].value.trim(),taxa_percentual:+t[1].value||0,taxa_fixa:+tf[1].value||0,ordem:parseInt(o[1].value,10)||0,instrucoes:ins[1].value.trim()||null,ativo:cb.checked}).eq('id',f.id).then(function(x){
-            if(x.error){toast('Não consegui salvar.',true);return;}toast('Forma de pagamento salva.');loadPagamentos();});});
+            if(x.error){toast('Não consegui salvar. Tente de novo.',true);return;}toast('Forma de pagamento salva.');loadPagamentos();});});
         ac.appendChild(sv);n.appendChild(ac);box.appendChild(n);
       });
     });
@@ -2821,13 +2821,13 @@ dialog .da .btn{min-width:110px}
   $('#formPag').addEventListener('submit',function(e){
     e.preventDefault();
     sb.from('formas_pagamento').insert({id:$('#fpId').value.trim(),nome:$('#fpNome').value.trim()}).then(function(r){
-      if(r.error){toast(r.error.code==='23505'?'Já existe uma forma com esse código.':'Não consegui adicionar.',true);return;}
+      if(r.error){toast(r.error.code==='23505'?'Já existe uma forma com esse código.':'Não consegui adicionar. Tente de novo.',true);return;}
       toast('Forma de pagamento adicionada.');$('#formPag').reset();loadPagamentos();});
   });
   function loadBairros(){
     sb.from('bairros_entrega').select('*').order('ordem').order('nome').then(function(r){
       var box=$('#listBai');box.textContent='';
-      if(r.error){toast('Não consegui carregar os bairros.',true);return;}
+      if(r.error){toast('Não consegui carregar os bairros. Tente de novo.',true);return;}
       if(!(r.data||[]).length)box.appendChild(el('p','empty','Nenhum bairro cadastrado ainda.'));
       (r.data||[]).forEach(function(b){
         var n=el('article','ped'),a=campo('Bairro','text',b.nome,{maxlength:60,required:''}),t=campo('Taxa R$','number',b.taxa,{min:0,step:'0.01'});
@@ -2835,9 +2835,9 @@ dialog .da .btn{min-width:110px}
         n.appendChild(a[0]);var g=el('div','row2');g.appendChild(t[0]);g.appendChild(ck);n.appendChild(g);
         var ac=el('div','acts'),sv=el('button','btn sm go','Salvar'),dl=el('button','btn sm danger','Remover');sv.type=dl.type='button';
         sv.addEventListener('click',function(){sb.from('bairros_entrega').update({nome:a[1].value.trim(),taxa:+t[1].value||0,ativo:cb.checked}).eq('id',b.id).then(function(x){
-          if(x.error){toast(x.error.code==='23505'?'Já existe esse bairro.':'Não consegui salvar.',true);return;}toast('Bairro salvo.');loadBairros();});});
+          if(x.error){toast(x.error.code==='23505'?'Já existe esse bairro.':'Não consegui salvar. Tente de novo.',true);return;}toast('Bairro salvo.');loadBairros();});});
         dl.addEventListener('click',function(){confirmar('Remover bairro?',[b.nome],'Remover',true).then(function(ok){if(ok)sb.from('bairros_entrega').delete().eq('id',b.id).then(function(x){
-          if(x.error){toast('Não consegui remover.',true);return;}toast('Bairro removido.');loadBairros();});});});
+          if(x.error){toast('Não consegui remover. Tente de novo.',true);return;}toast('Bairro removido.');loadBairros();});});});
         ac.appendChild(sv);ac.appendChild(dl);n.appendChild(ac);box.appendChild(n);
       });
     });
@@ -2845,7 +2845,7 @@ dialog .da .btn{min-width:110px}
   $('#formBai').addEventListener('submit',function(e){
     e.preventDefault();
     sb.from('bairros_entrega').insert({nome:$('#bNome').value.trim(),taxa:+$('#bTaxa').value||0}).then(function(r){
-      if(r.error){toast(r.error.code==='23505'?'Já existe esse bairro.':'Não consegui adicionar.',true);return;}
+      if(r.error){toast(r.error.code==='23505'?'Já existe esse bairro.':'Não consegui adicionar. Tente de novo.',true);return;}
       toast('Bairro adicionado.');$('#formBai').reset();$('#bTaxa').value=0;loadBairros();});
   });
 
@@ -2950,8 +2950,8 @@ dialog .da .btn{min-width:110px}
     });
     $('#mkDesfaz').addEventListener('click',mkDesfazer);
     $('#mkRestaura').addEventListener('click',function(){
-      confirmar('Voltar ao padrão do arquivo?',['Apaga a personalização salva (painel e site) e volta ao visual definido em marca.js e ao padrão do site.'],'Restaurar',true).then(function(ok){
-        if(!ok)return;sb.rpc('admin_restaurar_marca').then(function(r){if(r.error){toast('Não foi possível restaurar.',true);return;}mkSalvo=null;MARCA=MARCA_BASE;aplicaMarca(MARCA);mkPreencher(MARCA);mkContraste();toast('Visual padrão restaurado.');});});
+      confirmar('Voltar ao padrão do arquivo?',['Apaga a personalização salva (painel e site) e volta ao visual original do painel e do site.'],'Restaurar',true).then(function(ok){
+        if(!ok)return;sb.rpc('admin_restaurar_marca').then(function(r){if(r.error){toast('Não foi possível restaurar. Tente de novo.',true);return;}mkSalvo=null;MARCA=MARCA_BASE;aplicaMarca(MARCA);mkPreencher(MARCA);mkContraste();toast('Visual padrão restaurado.');});});
     });
     $('#formMarca').addEventListener('submit',function(e){
       e.preventDefault();var d=mkContraste();
@@ -3137,7 +3137,7 @@ dialog .da .btn{min-width:110px}
     var d=ppColeta(),box=$('#ppPrev');if(ppCtl){try{ppCtl.fechar('prev');}catch(e){}ppCtl=null;}
     box.textContent='';$('#ppResumo').textContent=ppResumoTexto(d);
     if(!d.titulo){box.appendChild(el('p','muted','A prévia aparece aqui quando você escrever o título.'));return;}
-    if(!window.TQR_POPUP){box.appendChild(el('p','muted','Não foi possível carregar a prévia.'));return;}
+    if(!window.TQR_POPUP){box.appendChild(el('p','muted','Não foi possível carregar a prévia. Tente de novo.'));return;}
     var cfg=Object.assign({},d);if(cfg.imagem&&!/^https:/.test(cfg.imagem)&&cfg.imagem.indexOf('img/')===0)cfg.imagem='../'+cfg.imagem;
     ppCtl=window.TQR_POPUP.montar(cfg,{preview:true,host:box});
   }
@@ -3155,7 +3155,7 @@ dialog .da .btn{min-width:110px}
   }
   function ppResultadosRender(r){
     var box=$('#ppRes');box.textContent='';
-    if(!r){box.appendChild(el('p','muted','Não foi possível carregar os resultados.'));return;}
+    if(!r){box.appendChild(el('p','muted','Não foi possível carregar os resultados. Tente de novo.'));return;}
     var t=r.totais||{},v=t.view||0,c=t.click||0,k=t.cupom||0,x=t.close||0;
     var kp=el('div','pp-kpis');
     [['Exibições',v],['Cliques no botão',c],['Taxa de cliques',v?Math.round(c*1000/v)/10+'%':'–'],['Cupons copiados',k],['Fechamentos',x]].forEach(function(a){var q=el('div','pp-kpi');q.appendChild(el('b',null,String(a[1])));q.appendChild(el('small',null,a[0]));kp.appendChild(q);});
@@ -3205,12 +3205,12 @@ dialog .da .btn{min-width:110px}
   var SA_MOD=subAbas('#tab-modulos',[{id:'mod',rot:'Módulos',sel:['#listMod']},{id:'pla',rot:'Planos',sel:['#listPlanos']}]);
   var modDados=null;
   function loadModulos(){
-    sb.rpc('admin_modulos').then(function(r){if(r.error||!r.data){toast('Não foi possível carregar os módulos.',true);return;}modDados=r.data;renderModulos();});
+    sb.rpc('admin_modulos').then(function(r){if(r.error||!r.data){toast('Não foi possível carregar os módulos. Tente de novo.',true);return;}modDados=r.data;renderModulos();});
   }
   function renderModulos(){
     var d=modDados,box=$('#listMod'),pb=$('#listPlanos');box.textContent='';pb.textContent='';
     var pl=(d.planos.filter(function(p){return p.codigo===d.plano;})[0]||{}).nome;
-    $('#modPlano').textContent=pl?'Plano atual: '+pl+'. Ligar ou desligar um módulo muda o menu e também bloqueia o acesso no servidor.':'Ligue ou desligue os módulos desta loja.';
+    $('#modPlano').textContent=pl?'Plano atual: '+pl+'. Ligar ou desligar um módulo muda o menu e também bloqueia o acesso no sistema.':'Ligue ou desligue os módulos desta loja.';
     d.modulos.forEach(function(m){
       var c=el('div','card row');c.style.justifyContent='space-between';
       var t=el('div');t.appendChild(el('b',null,m.nome+(m.obrigatorio?' · sempre ativo':'')));t.appendChild(el('div','muted',m.descricao||''));
@@ -3218,7 +3218,7 @@ dialog .da .btn{min-width:110px}
       b.addEventListener('click',function(){
         confirmar((m.ativo?'Desligar':'Ligar')+' o módulo "'+m.nome+'"?',[m.ativo?'As telas e dados desse módulo ficam bloqueados. Nada é apagado.':'As telas do módulo voltam a aparecer.'],m.ativo?'Desligar':'Ligar',m.ativo).then(function(ok){
           if(!ok)return;sb.rpc('admin_definir_modulo',{p_modulo:m.codigo,p_ativo:!m.ativo}).then(function(r){
-            if(r.error){toast('Não foi possível alterar o módulo.',true);return;}toast('Módulo atualizado.');recarregaModulos();});});
+            if(r.error){toast('Não foi possível alterar o módulo. Tente de novo.',true);return;}toast('Módulo atualizado.');recarregaModulos();});});
       });
       var st=el('span','tag '+(m.ativo?'pago':'entregue'),m.ativo?'Ativo':'Inativo');
       var dir=el('div','row');dir.appendChild(st);dir.appendChild(b);c.appendChild(t);c.appendChild(dir);box.appendChild(c);
@@ -3229,7 +3229,7 @@ dialog .da .btn{min-width:110px}
       t.appendChild(el('div','muted',p.modulos.map(function(k){var x=d.modulos.filter(function(m){return m.codigo===k;})[0];return x?x.nome:k;}).join(', ')));
       var b=el('button','btn sm','Aplicar plano');b.type='button';
       b.addEventListener('click',function(){confirmar('Aplicar o plano "'+p.nome+'"?',['Os módulos serão ligados ou desligados conforme o plano.'],'Aplicar').then(function(ok){
-        if(!ok)return;sb.rpc('admin_aplicar_plano',{p_plano:p.codigo}).then(function(r){if(r.error){toast('Não foi possível aplicar o plano.',true);return;}toast('Plano aplicado.');recarregaModulos();});});});
+        if(!ok)return;sb.rpc('admin_aplicar_plano',{p_plano:p.codigo}).then(function(r){if(r.error){toast('Não foi possível aplicar o plano. Tente de novo.',true);return;}toast('Plano aplicado.');recarregaModulos();});});});
       c.appendChild(t);c.appendChild(b);pb.appendChild(c);
     });
   }
@@ -3349,7 +3349,7 @@ dialog .da .btn{min-width:110px}
   var MOT_ROT={ganho:'Ganho',resgate:'Resgate',estorno:'Estorno',ajuste:'Ajuste',aniversario:'Aniversário'};
   var ERRO_PTS={saldo_insuficiente:'Saldo de pontos insuficiente.',fora_do_mes:'Só no mês de aniversário do cliente.',ja_concedido:'O brinde deste ano já foi concedido.',
     sem_data_nascimento:'Cliente sem data de nascimento.',brinde_desligado:'O brinde de aniversário está desligado em Configurações.',motivo_obrigatorio:'Informe o motivo (mín. 3 letras).',nao_autorizado:'Sem permissão.'};
-  function msgPts(er){var m=String(er&&er.message||'');for(var k in ERRO_PTS){if(m.indexOf(k)>=0)return ERRO_PTS[k];}return 'Não consegui concluir.';}
+  function msgPts(er){var m=String(er&&er.message||'');for(var k in ERRO_PTS){if(m.indexOf(k)>=0)return ERRO_PTS[k];}return 'Não consegui concluir. Tente de novo.';}
   function botaoEditarCliente(c,card){
     var b=el('button','btn sm','Editar cadastro'),box=el('div','hist');b.type='button';box.hidden=true;card.appendChild(box);
     b.addEventListener('click',function(){
@@ -3377,7 +3377,7 @@ dialog .da .btn{min-width:110px}
     var b=el('button','btn sm','Pontos'),box=el('div','hist');b.type='button';box.hidden=true;card.appendChild(box);
     function carrega(){
       sb.from('livro_pontos').select('tipo,pontos,motivo,criado_em').eq('cliente_id',c.id).order('criado_em',{ascending:false}).limit(15).then(function(r){
-        box.textContent='';if(r.error){toast('Não consegui carregar os pontos.',true);return;}
+        box.textContent='';if(r.error){toast('Não consegui carregar os pontos. Tente de novo.',true);return;}
         box.appendChild(el('b',null,'Saldo: '+(c.saldo==null?0:c.saldo)+' pontos'));
         (r.data||[]).forEach(function(h){box.appendChild(el('span',null,hora(h.criado_em)+' · '+(MOT_ROT[h.tipo]||h.tipo)+' '+(h.pontos>0?'+':'')+h.pontos+(h.motivo?' · '+h.motivo:'')));});
         if(!can('clientes.editar')){box.hidden=false;return;}
@@ -3426,7 +3426,7 @@ dialog .da .btn{min-width:110px}
       sb.from('v_garrafas_mes').select('*').order('mes',{ascending:false}).limit(12),
       sb.from('lancamentos').select('id,tipo,categoria_id,descricao,valor,data,vencimento,pago,taxa,origem,forma_pagamento').gte('data',lim[0]).lte('data',lim[1]).order('data',{ascending:false}).order('criado_em',{ascending:false}).limit(500)
     ]).then(function(rs){
-      if(rs[0].error||rs[2].error){toast('Não consegui carregar o financeiro.',true);return;}
+      if(rs[0].error||rs[2].error){toast('Não consegui carregar o financeiro. Tente de novo.',true);return;}
       var flx=rs[0].data||[],gar={};(rs[1].data||[]).forEach(function(g){gar[g.mes]=g.garrafas;});
       var cur=flx.filter(function(x){return String(x.mes).slice(0,7)===m;})[0]||{entradas:0,taxas:0,saidas:0,a_receber:0,a_pagar:0,resultado:0,despesas_fixas:0};
       var cards=$('#finCards');cards.textContent='';
@@ -3486,11 +3486,11 @@ dialog .da .btn{min-width:110px}
       if(l.origem==='manual'&&can('financeiro.gerir')){
         var a=el('div','acts');
         if(!l.pago){var pg=el('button','btn sm go',l.tipo==='entrada'?'Marcar recebido':'Marcar pago');pg.type='button';
-          pg.addEventListener('click',function(){confirmar('Confirmar?',[l.descricao||nomeCat(l.categoria_id),brl(l.valor)],'Sim').then(function(ok){
-            if(ok)sb.from('lancamentos').update({pago:true,pago_em:dia(new Date().toISOString())}).eq('id',l.id).then(function(x){if(x.error){toast('Não consegui atualizar.',true);return;}toast('Atualizado.');loadFinanceiro();});});});a.appendChild(pg);}
+          pg.addEventListener('click',function(){confirmar(l.tipo==='entrada'?'Marcar como recebido?':'Marcar como pago?',[l.descricao||nomeCat(l.categoria_id),brl(l.valor)],'Sim, marcar').then(function(ok){
+            if(ok)sb.from('lancamentos').update({pago:true,pago_em:dia(new Date().toISOString())}).eq('id',l.id).then(function(x){if(x.error){toast('Não consegui atualizar. Tente de novo.',true);return;}toast('Atualizado.');loadFinanceiro();});});});a.appendChild(pg);}
         var rm=el('button','btn sm danger','Remover');rm.type='button';
         rm.addEventListener('click',function(){confirmar('Remover lançamento?',[l.descricao||nomeCat(l.categoria_id),brl(l.valor)],'Remover',true).then(function(ok){
-          if(ok)sb.from('lancamentos').delete().eq('id',l.id).then(function(x){if(x.error){toast('Não consegui remover.',true);return;}toast('Lançamento removido.');loadFinanceiro();});});});
+          if(ok)sb.from('lancamentos').delete().eq('id',l.id).then(function(x){if(x.error){toast('Não consegui remover. Tente de novo.',true);return;}toast('Lançamento removido.');loadFinanceiro();});});});
         a.appendChild(rm);n.appendChild(a);}
       box.appendChild(n);
     });
@@ -3581,7 +3581,7 @@ dialog .da .btn{min-width:110px}
       return Promise.all(velhos.map(function(f){return sb.auth.mfa.unenroll({factorId:f.id});})).then(function(){
         return sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Celular '+Date.now()});
       }).then(function(en){
-        if(en.error){$('#segMsg').textContent='Não consegui gerar o QR code.';return;}
+        if(en.error){$('#segMsg').textContent='Não consegui gerar o QR code. Tente de novo.';return;}
         var qr=String(en.data.totp.qr_code||'');
         if(qr.indexOf('data:image/')===0)$('#segQr').src=qr;
         $('#segSecret').textContent=en.data.totp.secret;segFactor=en.data.id;$('#segOff').hidden=false;
@@ -3610,7 +3610,7 @@ dialog .da .btn{min-width:110px}
 
   // ===== Custos, fichas técnicas, compras e estoque =====
   var ERRO_CUS={nao_autorizado:'Sem permissão.',unidade_incompativel:'A unidade da compra não combina com a do insumo (g/kg, ml/l ou un).',insumo_inexistente:'Insumo não encontrado.',custo_invalido:'Custo inválido.',margem_invalida:'A margem deve ficar entre 0 e 99%.',itens_invalidos:'Confira as quantidades da ficha técnica.',ja_anulada:'Esta compra já foi anulada.',quantidade_invalida:'Quantidade inválida.',compra_inexistente:'Compra não encontrada.',produto_inexistente:'Produto não encontrado.'};
-  function msgCus(er){var m=String(er&&er.message||'');for(var k in ERRO_CUS){if(m.indexOf(k)>=0)return ERRO_CUS[k];}if(/duplicate|unique/i.test(m))return 'Já existe um insumo com esse nome.';return 'Não consegui concluir.';}
+  function msgCus(er){var m=String(er&&er.message||'');for(var k in ERRO_CUS){if(m.indexOf(k)>=0)return ERRO_CUS[k];}if(/duplicate|unique/i.test(m))return 'Já existe um insumo com esse nome.';return 'Não consegui concluir. Tente de novo.';}
   function brl4(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:4});}
   function qtdTxt(v,un){return Number(v||0).toLocaleString('pt-BR',{maximumFractionDigits:3})+' '+un;}
   function custoTxt(v,un){v=+v;if(un==='un')return brl4(v)+' por un';return brl4(v)+' por '+un+' ('+brl(v*1000)+' por '+(un==='g'?'kg':'L')+')';}
@@ -3627,7 +3627,7 @@ dialog .da .btn{min-width:110px}
       sb.from('produto_receitas').select('produto_id,insumo_id,quantidade,perda_pct').eq('ativo',true),
       sb.from('compras_insumo').select('id,insumo_id,fornecedor,data,embalagens,conteudo,unidade,preco_total,frete,qtd_base,custo_unit,anulada,lancamento_id').order('data',{ascending:false}).order('criado_em',{ascending:false}).limit(30)
     ]).then(function(rs){
-      for(var i=0;i<rs.length;i++)if(rs[i].error){toast('Não consegui carregar os custos.',true);return;}
+      for(var i=0;i<rs.length;i++)if(rs[i].error){toast('Não consegui carregar os custos. Tente de novo.',true);return;}
       insumos=rs[0].data||[];custosProd=rs[1].data||[];fichas={};
       (rs[2].data||[]).forEach(function(r){(fichas[r.produto_id]=fichas[r.produto_id]||[]).push(r);});
       compras=rs[3].data||[];
@@ -3655,7 +3655,7 @@ dialog .da .btn{min-width:110px}
       bh.addEventListener('click',function(){
         if(!hx.hidden){hx.hidden=true;return;}
         sb.from('historico_custo_produto').select('custo_anterior,custo_novo,motivo,criado_em').eq('produto_id',p.produto_id).order('criado_em',{ascending:false}).limit(20).then(function(r){
-          hx.textContent='';if(r.error){toast('Não consegui carregar o histórico.',true);return;}
+          hx.textContent='';if(r.error){toast('Não consegui carregar o histórico. Tente de novo.',true);return;}
           if(!(r.data||[]).length)hx.appendChild(el('span',null,'Sem mudanças de custo ainda.'));
           (r.data||[]).forEach(function(h){hx.appendChild(el('span',null,dh(h.criado_em)+' · '+brl4(h.custo_anterior)+' → '+brl4(h.custo_novo)+pct(+h.custo_novo,+h.custo_anterior)+' · '+(h.motivo||'')));});
           hx.hidden=false;});
@@ -3720,7 +3720,7 @@ dialog .da .btn{min-width:110px}
       bh.addEventListener('click',function(){
         if(!hx.hidden){hx.hidden=true;return;}
         sb.from('historico_custo_insumo').select('custo_anterior,custo_novo,motivo,criado_em').eq('insumo_id',i.id).order('criado_em',{ascending:false}).limit(20).then(function(r){
-          hx.textContent='';if(r.error){toast('Não consegui carregar o histórico.',true);return;}
+          hx.textContent='';if(r.error){toast('Não consegui carregar o histórico. Tente de novo.',true);return;}
           if(!(r.data||[]).length)hx.appendChild(el('span',null,'Sem compras ainda.'));
           (r.data||[]).forEach(function(h){hx.appendChild(el('span',null,dh(h.criado_em)+' · '+brl4(h.custo_anterior)+' → '+brl4(h.custo_novo)+pct(+h.custo_novo,+h.custo_anterior)+' por '+i.unidade+(h.motivo?' · '+h.motivo:'')));});
           hx.hidden=false;});
@@ -3804,13 +3804,13 @@ dialog .da .btn{min-width:110px}
   var MOV_ROT={compra:'Compra',consumo:'Pedido',ajuste:'Ajuste',perda:'Perda',inventario:'Contagem',estorno_consumo:'Estorno de pedido',estorno_compra:'Compra anulada'};
   function loadEstoque(){
     sb.from('insumos').select('*').order('nome').then(function(r){
-      if(r.error){toast('Não consegui carregar o estoque.',true);return;}
+      if(r.error){toast('Não consegui carregar o estoque. Tente de novo.',true);return;}
       insumos=r.data||[];renderEstoque();});
   }
 
   // ===== Estoque de garrafas prontas =====
   var PR_ROT={producao:'Produção',perda:'Perda',inventario:'Contagem',venda:'Venda',estorno_venda:'Pedido cancelado'};
-  function msgPronto(er){var m=String(er&&er.message||'');if(/saldo_insuficiente/.test(m))return 'A perda é maior que o saldo.';if(/produto_sem_controle/.test(m))return 'Ligue o controle deste produto em Produtos.';if(/nao_autorizado/.test(m))return 'Sem permissão.';return 'Não consegui registrar.';}
+  function msgPronto(er){var m=String(er&&er.message||'');if(/saldo_insuficiente/.test(m))return 'A perda é maior que o saldo.';if(/produto_sem_controle/.test(m))return 'Ligue o controle deste produto em Produtos.';if(/nao_autorizado/.test(m))return 'Você não tem permissão para isso.';return 'Não consegui registrar. Tente de novo.';}
   function setEstModo(m){
     $('#estInsumos').hidden=m!=='insumos';$('#estProntos').hidden=m!=='prontos';
     document.querySelectorAll('#estModo button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.m===m?'true':'false');});
@@ -3819,7 +3819,7 @@ dialog .da .btn{min-width:110px}
   $('#estModo').addEventListener('click',function(e){var b=e.target.closest('button[data-m]');if(b)setEstModo(b.dataset.m);});
   function loadProntos(){
     sb.rpc('pronto_saldos').then(function(r){
-      if(r.error){toast('Não consegui carregar as garrafas prontas.',true);return;}
+      if(r.error){toast('Não consegui carregar as garrafas prontas. Tente de novo.',true);return;}
       renderProntos(r.data||[]);});
     sb.rpc('pronto_historico',{p_limite:20}).then(function(r){
       var h=$('#histProntos');h.textContent='';if(r.error)return;
@@ -3883,7 +3883,7 @@ dialog .da .btn{min-width:110px}
       bm.addEventListener('click',function(){
         if(!mx.hidden){mx.hidden=true;return;}
         sb.from('movimentos_estoque').select('tipo,quantidade,motivo,criado_em').eq('insumo_id',i.id).order('criado_em',{ascending:false}).limit(20).then(function(r){
-          mx.textContent='';if(r.error){toast('Não consegui carregar os movimentos.',true);return;}
+          mx.textContent='';if(r.error){toast('Não consegui carregar os movimentos. Tente de novo.',true);return;}
           if(!(r.data||[]).length)mx.appendChild(el('span',null,'Sem movimentos.'));
           (r.data||[]).forEach(function(m){mx.appendChild(el('span',null,dh(m.criado_em)+' · '+(MOV_ROT[m.tipo]||m.tipo)+' '+(+m.quantidade>0?'+':'')+qtdTxt(m.quantidade,i.unidade)+(m.motivo?' · '+m.motivo:'')));});
           mx.hidden=false;});
@@ -3911,7 +3911,7 @@ dialog .da .btn{min-width:110px}
   var PAG_ROT={pendente:'Aguardando',aprovado:'Aprovado',recusado:'Recusado',expirado:'Expirado',estornado:'Estornado',disputa:'Em disputa'};
   var PAG_COR={pendente:'pendente',aprovado:'pago',recusado:'cancelado',expirado:'cancelado',estornado:'cancelado',disputa:'cancelado'};
   var gwAtivo='nenhum';
-  function msgPag(er){var m=String(er&&er.message||er||'');if(/gateway_nao_e_teste/.test(m))return 'Ative o modo Teste para simular cobranças.';if(/so_modo_teste/.test(m))return 'Só cobranças de teste podem ser simuladas.';if(/pedido_nao_cobravel/.test(m))return 'Esse pedido não pode mais ser cobrado.';if(/nao_autorizado|sem_permissao/.test(m))return 'Sem permissão.';if(/gateway_nao_configurado/.test(m))return 'Gateway ainda sem chave na função de borda.';return 'Não consegui concluir: '+m;}
+  function msgPag(er){var m=String(er&&er.message||er||'');if(/gateway_nao_e_teste/.test(m))return 'Ative o modo Teste para simular cobranças.';if(/so_modo_teste/.test(m))return 'Só cobranças de teste podem ser simuladas.';if(/pedido_nao_cobravel/.test(m))return 'Esse pedido não pode mais ser cobrado.';if(/nao_autorizado|sem_permissao/.test(m))return 'Você não tem permissão para isso.';if(/gateway_nao_configurado/.test(m))return 'O gateway ainda não tem a chave cadastrada no sistema.';return 'Não consegui concluir. Tente de novo.';}
   var SA_PAG=subAbas('#tab-pagamentos',[{id:'pend',rot:'Aguardando pagamento',sel:['#pagPend']},{id:'cob',rot:'Cobranças',sel:['#pagList']},{id:'conc',rot:'Conciliação',sel:['#pagConc']},{id:'gw',rot:'Gateway',sel:['#pagGw']}]);
   function loadGateway(){
     sb.from('configuracoes').select('valor').eq('chave','gateway_ativo').maybeSingle().then(function(c){
@@ -3950,7 +3950,7 @@ dialog .da .btn{min-width:110px}
           cf.addEventListener('click',function(){confirmar('Confirmar o pagamento?',[p.codigo+' · '+brl(p.total)+(p.forma_pagamento?' · '+(NOME_PAG[p.forma_pagamento]||p.forma_pagamento):''),'Confira se o dinheiro entrou na conta. O pedido vira "pago": entra no caixa, gera pontos e baixa o estoque.'],'Sim, recebi').then(function(ok){
             if(!ok)return;cf.disabled=true;
             sb.rpc('admin_confirmar_pagamento',{p_pedido:p.id}).then(function(r){cf.disabled=false;
-              if(r.error){var m=r.error.message||'';toast(/status_invalido/.test(m)?'Este pedido já foi pago ou cancelado.':/nao_autorizado|sem_permissao/.test(m)?'Você não tem permissão para confirmar pagamentos.':'Não consegui confirmar o pagamento.',true);loadGateway();return;}
+              if(r.error){var m=r.error.message||'';toast(/status_invalido/.test(m)?'Este pedido já foi pago ou cancelado.':/nao_autorizado|sem_permissao/.test(m)?'Você não tem permissão para confirmar pagamentos.':'Não consegui confirmar o pagamento. Tente de novo.',true);loadGateway();return;}
               toast(p.codigo+': pagamento confirmado.');loadGateway();loadPedidos();loadResumo();
             });});});
           ac.appendChild(cf);
@@ -3983,13 +3983,13 @@ dialog .da .btn{min-width:110px}
   }
   $('#pagGwSalvar').addEventListener('click',function(){
     var v=$('#pagGwSel').value;
-    confirmar('Mudar o modo do gateway?',[v==='teste'?'Teste: o site mostrará um Pix SIMULADO para pedidos com Pix. Use só para experimentar.':v==='nenhum'?'Desligado: volta ao Pix manual.':'Asaas: exige a função de borda com a chave configurada.'],'Sim, mudar').then(function(s){
-      if(s)sb.from('configuracoes').update({valor:v}).eq('chave','gateway_ativo').then(function(r){if(r.error){toast('Não consegui salvar o modo.',true);return;}toast('Modo salvo.');loadGateway();});});
+    confirmar('Mudar o modo do gateway?',[v==='teste'?'Teste: o site mostrará um Pix SIMULADO para pedidos com Pix. Use só para experimentar.':v==='nenhum'?'Desligado: volta ao Pix manual.':'Asaas: cobrança real; só funciona com a chave do Asaas já cadastrada no sistema.'],'Sim, mudar').then(function(s){
+      if(s)sb.from('configuracoes').update({valor:v}).eq('chave','gateway_ativo').then(function(r){if(r.error){toast('Não consegui salvar o modo. Tente de novo.',true);return;}toast('Modo salvo.');loadGateway();});});
   });
 
   // ===== Notas fiscais (homologação) =====
   var NF_ROT={emitida:'Emitida',cancelada:'Cancelada',rejeitada:'Rejeitada'};
-  function msgNf(er){var m=String(er&&er.message||er||'');if(/pedido_nao_pago/.test(m))return 'Só pedidos pagos recebem nota.';if(/nota_ja_emitida/.test(m))return 'Esse pedido já tem nota emitida.';if(/producao_indisponivel/.test(m))return 'Emissão em produção ainda não está conectada (use homologação).';if(/motivo_curto/.test(m))return 'Explique o motivo (mínimo 15 letras).';if(/nao_autorizado/.test(m))return 'Sem permissão.';return 'Não consegui concluir: '+m;}
+  function msgNf(er){var m=String(er&&er.message||er||'');if(/pedido_nao_pago/.test(m))return 'Só pedidos pagos recebem nota.';if(/nota_ja_emitida/.test(m))return 'Esse pedido já tem nota emitida.';if(/producao_indisponivel/.test(m))return 'Emissão em produção ainda não está conectada (use homologação).';if(/motivo_curto/.test(m))return 'Explique o motivo (mínimo 15 letras).';if(/nao_autorizado/.test(m))return 'Você não tem permissão para isso.';return 'Não consegui concluir. Tente de novo.';}
   function baixaArquivo(nome,txt,tipo){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);}
   function mesIni(m){return m+'-01T00:00:00-03:00';}
   function mesFim(m){var p=m.split('-'),y=+p[0],mo=+p[1];if(mo===12){y++;mo=1;}else mo++;return y+'-'+(mo<10?'0':'')+mo+'-01T00:00:00-03:00';}
@@ -4055,7 +4055,7 @@ dialog .da .btn{min-width:110px}
   function notasDoMes(){
     var m=$('#nfMes').value;if(!m){toast('Escolha o mês.',true);return Promise.resolve(null);}
     return sb.from('notas_fiscais').select('numero,serie,ambiente,status,chave,valor_total,emitido_em,xml,destinatario,pedidos(codigo)').gte('emitido_em',mesIni(m)).lt('emitido_em',mesFim(m)).order('numero').then(function(r){
-      if(r.error){toast('Não consegui carregar as notas.',true);return null;}if(!(r.data||[]).length){toast('Nenhuma nota nesse mês.',true);return null;}return r.data;});
+      if(r.error){toast('Não consegui carregar as notas. Tente de novo.',true);return null;}if(!(r.data||[]).length){toast('Nenhuma nota nesse mês.',true);return null;}return r.data;});
   }
   $('#nfCsv').addEventListener('click',function(){notasDoMes().then(function(rows){if(!rows)return;
     var L=['numero;serie;ambiente;status;pedido;emissao;valor;chave'];
@@ -4151,7 +4151,7 @@ dialog .da .btn{min-width:110px}
     else ini.setDate(ini.getDate()-(+v-1));
     return {ini:f(ini),fim:f(fim)};
   }
-  function msgRel(er){var m=String(er&&er.message||er||'');return /nao_autorizado/.test(m)?'Sem permissão para este relatório.':'Não consegui carregar o relatório.';}
+  function msgRel(er){var m=String(er&&er.message||er||'');return /nao_autorizado/.test(m)?'Sem permissão para este relatório.':'Não consegui carregar o relatório. Tente de novo.';}
   function deltaTxt(cur,prev){
     if(prev==null||!(+prev>0))return '';var p=(+cur-+prev)/+prev*100;
     return Math.abs(p)<0.5?'= igual ao período anterior':(p>0?'▲ ':'▼ ')+Math.abs(p).toFixed(0)+'% vs período anterior';
@@ -4276,7 +4276,7 @@ dialog .da .btn{min-width:110px}
       pc?sb.from('insumos').select('id,nome,unidade,custo_atual,ativo').order('nome'):Promise.resolve({data:[]}),
       pc?sb.from('opcao_receitas').select('opcao_id,insumo_id,quantidade,perda_pct').eq('ativo',true):Promise.resolve({data:[]})
     ]).then(function(rs){
-      for(var i=0;i<3;i++)if(rs[i].error){toast('Não consegui carregar a montagem.',true);return;}
+      for(var i=0;i<3;i++)if(rs[i].error){toast('Não consegui carregar a montagem. Tente de novo.',true);return;}
       grupos=rs[0].data||[];opcoesAll=rs[1].data||[];prodsMont=rs[2].data||[];
       custoOp={};(rs[3].data||[]).forEach(function(c){custoOp[c.opcao_id]=c;});
       insumos=rs[4].data||insumos;recOp={};(rs[5].data||[]).forEach(function(r){(recOp[r.opcao_id]=recOp[r.opcao_id]||[]).push(r);});
@@ -4343,7 +4343,7 @@ dialog .da .btn{min-width:110px}
       var bx=el('button','btn sm danger','Excluir grupo');bx.type='button';
       bx.addEventListener('click',function(){var qo=opcoesAll.filter(function(o){return o.grupo_id===g.id;}).length;
         confirmar('Excluir o grupo "'+g.nome+'"?',[qo+' opção(ões) serão excluídas junto.','Pedidos antigos não mudam. Para só esconder do site, use "Ocultar".'],'Sim, excluir grupo',true).then(function(y){if(!y)return;
-          sb.rpc('admin_excluir_grupo',{p_id:g.id}).then(function(x){if(x.error){toast('Não consegui excluir o grupo.',true);return;}toast('Grupo excluído.');loadMontagem();});});});
+          sb.rpc('admin_excluir_grupo',{p_id:g.id}).then(function(x){if(x.error){toast('Não consegui excluir o grupo. Tente de novo.',true);return;}toast('Grupo excluído.');loadMontagem();});});});
       ac.appendChild(bo);ac.appendChild(be);ac.appendChild(bt);ac.appendChild(bx);n.appendChild(ac);n.appendChild(ex);box.appendChild(n);
     });
   }
@@ -4370,7 +4370,7 @@ dialog .da .btn{min-width:110px}
       at.addEventListener('click',function(){sb.from('opcoes').update({ativo:!o.ativo}).eq('id',o.id).then(function(x){if(x.error){toast(msgMont(x.error),true);return;}loadMontagem();});});
       var ex=el('button','btn sm danger','Excluir opção');ex.type='button';
       ex.addEventListener('click',function(){confirmar('Excluir esta opção?',[o.nome,'Some do cardápio e das fichas. Pedidos antigos não mudam. Para só tirar do ar por hoje, use "Acabou hoje".'],'Sim, excluir',true).then(function(y){if(!y)return;
-        sb.rpc('admin_excluir_opcao',{p_id:o.id}).then(function(x){if(x.error){toast('Não consegui excluir a opção.',true);return;}toast('Opção excluída.');loadMontagem();});});});
+        sb.rpc('admin_excluir_opcao',{p_id:o.id}).then(function(x){if(x.error){toast('Não consegui excluir a opção. Tente de novo.',true);return;}toast('Opção excluída.');loadMontagem();});});});
       ac.appendChild(sv);ac.appendChild(at);ac.appendChild(ex);ed.appendChild(ac);
       if(can('custos.ver'))fichaOpcao(o,ed);
       ed.hidden=false;
@@ -4424,7 +4424,7 @@ dialog .da .btn{min-width:110px}
       sb.from('mensagens_crm').select('*').order('ordem').order('nome'),
       sb.rpc('obter_config_publica')
     ]).then(function(rs){
-      if(rs[0].error){toast('Não consegui carregar o CRM.',true);return;}
+      if(rs[0].error){toast('Não consegui carregar o CRM. Tente de novo.',true);return;}
       crm=rs[0].data||[];crmTarefas=rs[1].data||[];crmMsgs=rs[2].data||[];
       var cfg=rs[3]&&rs[3].data;if(cfg&&+cfg.pontos_por_brinde>0)crmBrinde=+cfg.pontos_por_brinde;
       renderCrm();

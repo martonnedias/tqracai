@@ -186,3 +186,16 @@ Fecha o item 3 da revisão de segurança: códigos de pedido previsíveis e cons
 - Desfazer: `supabase/opcional/desfazer_46_limites_e_codigos_de_pedido.sql`.
 - Pendente: limpeza periódica de `tentativas_acesso` (ex.: pg_cron apagando linhas com mais de 2 dias).
 Testes: `psql -v ON_ERROR_STOP=1 -f tests/limites-codigos.test.sql` (num Postgres descartável, nunca na loja) e `node tests/rastreio-limites.test.js`.
+
+
+## 47 · Revisão do banco (`20261201_47_revisao_banco.sql`)
+Revisão de estrutura, índices e permissões. Não muda o que o site e o painel fazem; só fecha portas que ninguém usa e acelera consultas.
+- **Visitante (`anon`) só usa funções.** O site nunca lê tabela direto. 12 tabelas criadas depois da migração 01 ainda davam permissão total ao `anon` (só a RLS segurava). A permissão saiu de todas as tabelas e sequências, e as tabelas futuras já nascem fechadas para o `anon` (se um dia precisar de leitura pública, dê um `grant` explícito).
+- **Painel (`authenticated`)** perde só `TRUNCATE`, `REFERENCES` e `TRIGGER` (o painel não usa). Ler, criar, alterar e apagar continuam como antes.
+- **Funções internas (`app_private`)** deixam de constar como executáveis por `anon`/`authenticated` (o esquema já era fechado; agora é dupla trava).
+- **18 índices** em chaves estrangeiras que não tinham (pedidos, lançamentos, pagamentos, receitas, CRM etc.) e **1 índice por data** em `tentativas_acesso`.
+- **Limites de tamanho** (só para linhas novas): nome do cliente 120, e-mail 254, endereço 600, bairro 100, observação 1000, cupom 60. Se alguma linha atual já passar do limite, a migração avisa (NOTICE) e pula só aquele limite.
+- Opcional: `supabase/opcional/limpar_tentativas_acesso.sql` agenda (pg_cron) a limpeza de tentativas com mais de 2 dias. Usa `delete`: rode no SQL Editor.
+- Desfazer: `supabase/opcional/desfazer_47_revisao_banco.sql`.
+- Não feito (decisão do dono): quem tem só a permissão de status ainda consegue editar outras colunas de `pedidos` (valor, endereço) direto pela API; checagens `>= 0` em custos; políticas antigas `admin_all` neutralizadas ainda existem (inofensivas).
+Testes: `psql -X -f tests/revisao-banco.test.sql` (num Postgres descartável, nunca na loja; aplica as migrações 01 a 46, depois a 47, o desfazer e a limpeza).

@@ -2,6 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://brhvzfipycswhpwkfqdg.supabase.co wss://brhvzfipycswhpwkfqdg.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<style id="antiframe">html{display:none}</style>
+<script>if(self===top){var s=document.getElementById("antiframe");s.parentNode.removeChild(s);}else{top.location=self.location;}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Painel mestre</title>
@@ -204,7 +208,7 @@ code{background:#eee8f6;padding:1px 6px;border-radius:4px;word-break:break-all}
 </main>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js" integrity="sha384-dGnL7r9uccC9TdSdE05clTJ6esxMU42XBQ1/BWLzKQOBi7qR1aCMRIi0LzUmexIg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 (function(){
   var sb=window.supabase.createClient('https://brhvzfipycswhpwkfqdg.supabase.co','sb_publishable_sLySnv5DxnrD7ujCeirbZw_vR_kf9KN');

@@ -136,28 +136,16 @@ begin
   assert pg_temp.fk_sem_indice() = 0, 'ainda há FK sem índice: ' || pg_temp.fk_sem_indice();
   assert exists (select 1 from pg_indexes where indexname = 'tentativas_acesso_criado_idx'), 'falta índice por data em tentativas_acesso';
 
-  -- f) limites de tamanho: linha normal passa, linha enorme não
-  assert (select count(*) from pg_constraint where conname in ('clientes_nome_tamanho','clientes_email_tamanho','pedidos_endereco_tamanho',
-          'pedidos_bairro_tamanho','pedidos_observacao_tamanho','pedidos_cupom_tamanho')) = 6, 'faltam limites de tamanho';
-  falhou := false;
-  begin insert into public.clientes (whatsapp, nome) values ('5586999990002', repeat('a', 121)); exception when check_violation then falhou := true; end;
-  assert falhou, 'nome gigante deveria ser recusado';
-  falhou := false;
-  begin insert into public.clientes (whatsapp, nome, email) values ('5586999990003', 'Fulano', repeat('a', 250) || '@b.co'); exception when check_violation then falhou := true; end;
-  assert falhou, 'e-mail gigante deveria ser recusado';
-  insert into public.clientes (whatsapp, nome, email) values ('5586999990004', repeat('a', 120), 'ok@b.co');   -- no limite: passa
+  -- f) limite do cupom (os demais limites de tamanho são da migração 48): linha normal passa, linha enorme não
+  assert (select count(*) from pg_constraint where conname = 'pedidos_cupom_tamanho') = 1, 'falta o limite do cupom';
   falhou := false;
   begin
-    insert into public.pedidos (codigo, cliente_id, total, forma_pagamento, endereco, bairro, observacao)
-      select 'T-1', id, 10, 'pix', repeat('x', 601), 'Centro', 'ok' from public.clientes where whatsapp = '5586999990001';
+    insert into public.pedidos (codigo, cliente_id, total, forma_pagamento, cupom)
+      select 'T-1', id, 10, 'pix', repeat('c', 61) from public.clientes where whatsapp = '5586999990001';
   exception when check_violation then falhou := true; end;
-  assert falhou, 'endereço gigante deveria ser recusado';
-  falhou := false;
-  begin
-    insert into public.pedidos (codigo, cliente_id, total, forma_pagamento, endereco, bairro, observacao)
-      select 'T-2', id, 10, 'pix', 'Rua A', 'Centro', repeat('o', 1001) from public.clientes where whatsapp = '5586999990001';
-  exception when check_violation then falhou := true; end;
-  assert falhou, 'observação gigante deveria ser recusada';
+  assert falhou, 'cupom gigante deveria ser recusado';
+  insert into public.pedidos (codigo, cliente_id, total, forma_pagamento, cupom)
+    select 'T-2', id, 10, 'pix', repeat('c', 60) from public.clientes where whatsapp = '5586999990001';   -- no limite: passa
   raise notice 'DEPOIS OK';
 end $t$;
 
@@ -169,14 +157,14 @@ do $t$ begin
   assert pg_temp.fk_sem_indice() = 18, 'desfazer: índices deveriam ter saído';
   assert not exists (select 1 from pg_constraint where conname like '%\_tamanho'), 'desfazer: limites deveriam ter saído';
   assert has_function_privilege('anon', 'app_private.criar_pedido_core(text,jsonb,text,date,text,boolean,text,text,text,uuid,text,text,text,text,jsonb)', 'execute'), 'desfazer: função interna';
-  insert into public.clientes (whatsapp, nome) values ('5586999990005', repeat('b', 200));   -- agora existe um nome gigante
+  insert into public.pedidos (codigo, cliente_id, total, forma_pagamento, cupom)
+    select 'T-3', id, 10, 'pix', repeat('d', 200) from public.clientes where whatsapp = '5586999990001';   -- agora existe um cupom gigante
   raise notice 'DESFAZER OK';
 end $t$;
 -- ===== reaplicar: o limite é pulado (sem erro) quando já existe linha grande =====
 \i supabase/migrations/20261201_47_revisao_banco.sql
 do $t$ begin
-  assert not exists (select 1 from pg_constraint where conname = 'clientes_nome_tamanho'), 'limite de nome deveria ter sido pulado (há linha grande)';
-  assert exists (select 1 from pg_constraint where conname = 'clientes_email_tamanho'), 'os outros limites continuam sendo criados';
+  assert not exists (select 1 from pg_constraint where conname = 'pedidos_cupom_tamanho'), 'limite do cupom deveria ter sido pulado (há linha grande)';
   assert pg_temp.fk_sem_indice() = 0 and pg_temp.anon_com_tabela() = 0, 'reaplicar 47 deveria fechar tudo de novo';
   raise notice 'REAPLICAR OK';
 end $t$;

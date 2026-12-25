@@ -44,10 +44,12 @@ async function exigirDono(req: Request) {
   if (error || !data.user) throw new Erro("nao_autenticado", 401);
   const { data: adm } = await sb.from("admins").select("perfil_id, ativo").eq("user_id", data.user.id).maybeSingle();
   if (!adm || !adm.ativo || adm.perfil_id !== "dono") throw new Erro("sem_permissao", 403);
-  // Quem cadastrou verificação em duas etapas precisa ter entrado com o código.
+  // Gerenciar usuários exige a verificação em duas etapas SEMPRE: o dono precisa ter cadastrado o autenticador
+  // (painel > Segurança) e ter entrado com o código. Só a senha não basta para criar usuário ou trocar senha de alguém.
   const { data: fat } = await sb.auth.admin.mfa.listFactors({ userId: data.user.id });
   const temMfa = (fat?.factors ?? []).some((f: { status: string }) => f.status === "verified");
-  if (temMfa && jwtAal(token) !== "aal2") throw new Erro("mfa_necessario", 401);
+  if (!temMfa) throw new Erro("mfa_nao_cadastrado", 403);
+  if (jwtAal(token) !== "aal2") throw new Erro("mfa_necessario", 401);
   return data.user.id;
 }
 

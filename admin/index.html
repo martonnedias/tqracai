@@ -2,6 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://elaczoriyaejkixkubxn.supabase.co wss://elaczoriyaejkixkubxn.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<style id="antiframe">html{display:none}</style>
+<script>if(self===top){var s=document.getElementById("antiframe");s.parentNode.removeChild(s);}else{top.location=self.location;}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Central TQR · #TQR Açaí</title>
@@ -1664,7 +1668,7 @@ dialog .da .btn{min-width:110px}
 <script src="ajuda.js"></script>
 <script src="novidades.js"></script>
 <script src="../popup-site.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js" integrity="sha384-dGnL7r9uccC9TdSdE05clTJ6esxMU42XBQ1/BWLzKQOBi7qR1aCMRIi0LzUmexIg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 (function(){
   var URL_='https://elaczoriyaejkixkubxn.supabase.co', KEY='sb_publishable_NscsoGdrovVNuBol72Rh3Q_ov8i8lGv', TZ='America/Fortaleza';
@@ -2868,7 +2872,7 @@ dialog .da .btn{min-width:110px}
     });
   }
   var ERRO_USR={email_ja_cadastrado:'Este e-mail já está cadastrado.',precisa_de_um_dono:'Precisa existir pelo menos um dono ativo.',nao_pode_em_si_mesmo:'Você não pode fazer isso na sua própria conta.',
-    perfil_em_uso:'Há usuários com este perfil.',perfil_de_sistema:'O perfil Dono não pode ser alterado.',mfa_necessario:'Entre com o código de verificação em duas etapas.'};
+    perfil_em_uso:'Há usuários com este perfil.',perfil_de_sistema:'O perfil Dono não pode ser alterado.',mfa_necessario:'Entre com o código de verificação em duas etapas.',mfa_nao_cadastrado:'Para gerenciar usuários, ative a verificação em duas etapas em Segurança (no topo) e entre de novo com o código.'};
   function msgUsr(e){var m=String(e&&e.message||'');return ERRO_USR[m]||(m.indexOf('invalido')===0?'Confira os campos informados.':'Não consegui concluir. Tente de novo.');}
   // ===== Personalização: cores, fontes, nome e logo (grava no banco; prévia ao vivo) =====
   var SA_MK=subAbas('#tab-marca',[{id:'modelos',rot:'Modelos',sel:['#mkPaneModelos']},{id:'ident',rot:'Nome e logo',sel:['#mkPaneIdent']},{id:'site',rot:'Site',sel:['#mkPaneSite']},{id:'cores',rot:'Cores',sel:['#mkPaneCores']},{id:'fontes',rot:'Fontes',sel:['#mkPaneFontes']}],{host:'#formMarca',before:'#mkRodape'});

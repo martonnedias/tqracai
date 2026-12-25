@@ -23,6 +23,17 @@ function cors(req: Request) {
     "Vary": "Origin",
   };
 }
+// comparação de tempo constante (não vaza, pelo tempo de resposta, quantas letras do segredo estão certas)
+function iguais(a: string, b: string): boolean {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) d |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return d === 0;
+}
+// "aal" da sessão (o token já foi validado por sb.auth.getUser antes de chamar esta função)
+function jwtAal(token: string): string {
+  try { return String(JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).aal ?? "aal1"); } catch { return "aal1"; }
+}
 const J = (b: unknown, s: number, h: HeadersInit) => new Response(JSON.stringify(b), { status: s, headers: h });
 
 async function asaas(path: string, init: RequestInit = {}) {
@@ -65,7 +76,7 @@ Deno.serve(async (req) => {
 
   // ===== webhook do gateway =====
   if (url.searchParams.get("webhook") === "asaas") {
-    if (!WH_TOKEN || req.headers.get("asaas-access-token") !== WH_TOKEN) return J({ erro: "assinatura" }, 401, h);
+    if (!WH_TOKEN || !iguais(req.headers.get("asaas-access-token") ?? "", WH_TOKEN)) return J({ erro: "assinatura" }, 401, h);
     const ev: any = await req.json().catch(() => null);
     if (!ev?.payment?.id) return J({ ok: true }, 200, h);
     const mapa: Record<string, string> = {
@@ -103,6 +114,9 @@ Deno.serve(async (req) => {
     const { data: u } = await sb.auth.getUser(jwt);
     if (!u?.user) return J({ erro: "sessao" }, 401, h);
     const { data: ps } = await sb.from("admins").select("ativo,perfil_id,perfis(permissoes)").eq("user_id", u.user.id).maybeSingle();
+    // quem cadastrou a verificação em duas etapas só age com a sessão que usou o código (aal2), como no banco
+    const { data: fat } = await sb.auth.admin.mfa.listFactors({ userId: u.user.id });
+    if ((fat?.factors ?? []).some((f: { status: string }) => f.status === "verified") && jwtAal(jwt) !== "aal2") return J({ erro: "mfa_necessario" }, 401, h);
     const perms: string[] = (ps as any)?.perfis?.permissoes ?? [];
     const pode = (p: string) => !!ps && (ps as any).ativo && (perms.includes("*") || perms.includes(p));
 

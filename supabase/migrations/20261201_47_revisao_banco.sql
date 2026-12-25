@@ -12,9 +12,9 @@
 --     estavam marcadas como executáveis por anon/authenticated. Fechamos também (camada extra). Triggers e funções "security definer" continuam funcionando.
 -- (d) 18 chaves estrangeiras sem índice ganham índice (alterar/remover o registro "pai" deixa de varrer a tabela inteira).
 -- (e) tentativas_acesso: índice por data (a checagem "total geral" do entrar_com_codigo filtra só por data e varria a tabela toda, que só cresce).
--- (f) Limites de tamanho nos textos que o público digita (nome, e-mail, endereço, bairro, observação, cupom). Hoje o banco aceitava texto
---     de qualquer tamanho. São generosos (ninguém digita isso) e valem só para linhas novas ou alteradas (NOT VALID). Cada limite só é criado
---     se NENHUMA linha atual o viola; se alguma violar, a migração avisa e pula aquele limite em vez de falhar.
+-- (f) Limite de tamanho do cupom (60 caracteres). Vale só para linhas novas ou alteradas (NOT VALID) e só é criado se NENHUMA linha atual o
+--     viola; se alguma violar, a migração avisa e pula em vez de falhar. Os limites de nome, e-mail, endereço, bairro e observação ficam na
+--     migração 48 (gatilhos), que deixa pedidos antigos continuarem mudando de status.
 -- Para DESFAZER: supabase/opcional/desfazer_47_revisao_banco.sql.
 -- Limpeza periódica da tentativas_acesso (opcional): supabase/opcional/limpar_tentativas_acesso.sql.
 
@@ -59,8 +59,7 @@ do $f$
 declare
   viola bigint; i int; t text; c text; n int; cname text;
   lim text[][] := array[
-    ['clientes','nome','120'], ['clientes','email','254'],
-    ['pedidos','endereco','600'], ['pedidos','bairro','100'], ['pedidos','observacao','1000'], ['pedidos','cupom','60']];
+    ['pedidos','cupom','60']];
 begin
   for i in 1 .. array_length(lim, 1) loop
     t := lim[i][1]; c := lim[i][2]; n := lim[i][3]::int; cname := t || '_' || c || '_tamanho';

@@ -53,6 +53,7 @@ Deno.serve(async (req) => {
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data, error } = await sb.rpc(v3 ? "criar_pedido_v3" : v2 ? "criar_pedido_v2" : "criar_pedido", args);
-  if (error) return new Response(JSON.stringify({ erro: error.message }), { status: 422, headers: h });
+  // só repassa os códigos do próprio sistema (ex.: muitos_pedidos, estoque_insuficiente:Nome:3); mensagem interna do banco não sai daqui
+  if (error) return new Response(JSON.stringify({ erro: /^[a-z_]+(:[^\n]{0,80})*$/.test(error.message) ? error.message : "erro" }), { status: 422, headers: h });
   return new Response(JSON.stringify(data), { status: 200, headers: h });
 });

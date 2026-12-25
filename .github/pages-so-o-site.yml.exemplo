@@ -1,0 +1,40 @@
+# EXEMPLO (inativo): publica no GitHub Pages SÓ os arquivos do site, deixando de fora HANDOFF.md, docs/, supabase/, tests/, temas/ etc.
+# Hoje o Pages publica o repositório inteiro (qualquer pessoa lê HANDOFF.md e supabase/LEIA-ME.md pela internet).
+# Para ligar (passo do dono, veja supabase/LEIA-ME.md, seção 48):
+#   1. copie este arquivo para .github/workflows/pages.yml (tire o ".exemplo" e mova a pasta);
+#   2. no GitHub: Settings > Pages > Build and deployment > Source = "GitHub Actions";
+#   3. faça um push e confira o endereço do site; links de arquivos internos (ex.: /HANDOFF.md) passam a dar "página não encontrada".
+name: Publicar só o site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Separar só o que o site usa
+        run: |
+          mkdir _site
+          cp index.html pedido.html pontos.html sobre.html revenda.html site.css tema.css site.js tema.js efeitos.js marca-site.js popup-site.js prova-social.js robots.txt sitemap.xml .nojekyll _site/
+          cp -r img fonts vendor mestre _site/
+          mkdir _site/admin _site/blog _site/politicas
+          cp admin/index.html admin/ajuda.js admin/marca.js admin/novidades.js _site/admin/
+          cp blog/*.html blog/blog.css blog/menu.js _site/blog/
+          cp politicas/*.html _site/politicas/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

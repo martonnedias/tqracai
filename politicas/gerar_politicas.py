@@ -221,11 +221,22 @@ TITLES = {s: t for s, t, _, _ in PAGES}
 
 POPUP_V = hashlib.md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "popup-site.js"), "rb").read()).hexdigest()[:8]
 
+# Política de segurança do navegador (CSP) como <meta> (o GitHub Pages não deixa configurar cabeçalhos). Estas páginas não têm script inline.
+# Mantenha igual à de temas/gerar_site.py; se a loja mudar de projeto Supabase, troque a URL.
+CSP_META = ("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self' https://challenges.cloudflare.com "
+            "https://www.googletagmanager.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://elaczoriyaejkixkubxn.supabase.co "
+            "https://challenges.cloudflare.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com "
+            "https://*.facebook.com https://connect.facebook.net https://feeds.behold.so; frame-src https://challenges.cloudflare.com; "
+            "object-src 'none'; base-uri 'self'; form-action 'self'\">"
+            "<meta name=\"referrer\" content=\"strict-origin-when-cross-origin\">")
+
+
 def page(slug, title, desc, body):
     links = "".join(f'<a href="{s}.html"{" class=on" if s==slug else ""}>{t}</a>' for s, t in TITLES.items())
     return f"""<!doctype html>
 <html lang="pt-BR"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">{CSP_META}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} | #TQR Açaí</title>
 <meta name="description" content="{html.escape(desc)}">
 <meta name="robots" content="index, follow">

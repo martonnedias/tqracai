@@ -8,10 +8,29 @@ Uso:  python3 temas/gerar_site.py                  (usa loja.json da raiz; o tem
 Um tema é a pasta temas/<id>/ com tema.json e blocos/<secao>.html. Seção que o tema não traz vem de temas/_comum/blocos/.
 Nos blocos e no esqueleto (temas/base/index.tpl.html), {{loja.x}} e {{tema.x}} viram os valores dos dois JSON.
 """
-import argparse, colorsys, hashlib, json, os, re, sys
+import argparse, base64, colorsys, hashlib, json, os, re, sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VAR = re.compile(r"\{\{([a-z0-9_]+(?:\.[a-z0-9_]+)?)\}\}")
+
+# Política de segurança do navegador (CSP), escrita como <meta> porque o GitHub Pages não deixa configurar cabeçalhos.
+# Só roda script do próprio site, da Cloudflare (robô), do Google/Meta (rastreio, só se o cliente aceitar cookies) e os scripts
+# inline do esqueleto, liberados um a um pelo hash (sem 'unsafe-inline'). Se a loja mudar de projeto Supabase, troque a URL abaixo.
+SUPABASE_URL = "https://elaczoriyaejkixkubxn.supabase.co"
+CSP = ("default-src 'self'; script-src 'self' {hashes} https://challenges.cloudflare.com https://www.googletagmanager.com https://connect.facebook.net; "
+       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; "
+       "connect-src 'self' " + SUPABASE_URL + " https://challenges.cloudflare.com https://www.googletagmanager.com https://*.google-analytics.com "
+       "https://*.analytics.google.com https://*.facebook.com https://connect.facebook.net https://feeds.behold.so; "
+       "frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'")
+
+
+def com_csp(html):
+    """Troca <!--CSP--> pelas metatags de CSP e referrer, com o hash de cada <script> inline (sem atributos) da página."""
+    hashes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(m.group(1).encode("utf-8")).digest()).decode() + "'"
+                      for m in re.finditer(r"<script>(.*?)</script>", html, re.S))
+    meta = ('<meta http-equiv="Content-Security-Policy" content="' + CSP.format(hashes=hashes).replace("  ", " ") + '">\n'
+            '<meta name="referrer" content="strict-origin-when-cross-origin">')
+    return html.replace("<!--CSP-->", meta)
 
 
 def ler(caminho):
@@ -142,7 +161,7 @@ def main():
             partes = [corpo]
         modelo = ler(os.path.join(RAIZ, "temas", "base", "index.tpl.html"))
         html = modelo.replace("{{secoes}}", "\n".join(partes)).replace("{{schema}}", schema(loja, tema))
-        html = resolve(html, {**ctx, "pag": pag}, f"esqueleto de {arquivo}")
+        html = com_csp(resolve(html, {**ctx, "pag": pag}, f"esqueleto de {arquivo}"))
         sobra = re.findall(r"\{\{[^}]*\}\}", html)
         if sobra:
             sys.exit(f"ERRO: variáveis sem resolver em {arquivo}: " + ", ".join(sorted(set(sobra))))
@@ -168,7 +187,7 @@ def main():
                "titulo": pg["titulo"], "descricao": pg["descricao"], "og_titulo": pg["titulo"],
                "og_descricao": pg["descricao"], "url": loja["url"] + pg["arquivo"]}
         monta(pg["secoes"], pag, pg["arquivo"])
-    ped = resolve(ler(os.path.join(RAIZ, "temas", "base", "pedido.tpl.html")), {**ctx, "pag": {**comum, "popup_local": "pedido"}}, "pedido")
+    ped = com_csp(resolve(ler(os.path.join(RAIZ, "temas", "base", "pedido.tpl.html")), {**ctx, "pag": {**comum, "popup_local": "pedido"}}, "pedido"))
     sobra = re.findall(r"\{\{[^}]*\}\}", ped)
     if sobra:
         sys.exit("ERRO: variáveis sem resolver em pedido.html: " + ", ".join(sorted(set(sobra))))

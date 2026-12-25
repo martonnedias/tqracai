@@ -2,6 +2,8 @@
 <html lang="pt-BR" data-unid="garrafa" data-unids="garrafas" data-prox="a próxima garrafa grátis" data-resg="minha garrafa grátis" data-prefixo="TQR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KuQ1xnd2hLxOWB0YaySnONGBQS8tDMNv+GMaoXzGLZ8=' https://challenges.cloudflare.com https://www.googletagmanager.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://elaczoriyaejkixkubxn.supabase.co https://challenges.cloudflare.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.facebook.com https://connect.facebook.net https://feeds.behold.so; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fazer pedido | #TQR Açaí</title>
 <meta name="description" content="Monte o seu pedido de açaí na garrafa #TQR em poucos toques: escolha a quantidade, o bairro e a forma de pagamento. Entrega em toda Teresina das 8h às 2h.">
@@ -125,9 +127,9 @@ window.TQR_TURNSTILE='';</script>
         <fieldset class="f-group">
           <legend>Seus dados</legend>
           <div class="grid2">
-            <label class="fld full">Seu WhatsApp<input type="tel" name="whats" id="whats" inputmode="tel" autocomplete="tel" required placeholder="(86) 99999-9999"></label>
+            <label class="fld full">Seu WhatsApp<input type="tel" name="whats" id="whats" maxlength="20" inputmode="tel" autocomplete="tel" required placeholder="(86) 99999-9999"></label>
             <p class="hint full" id="waNote" role="status" hidden></p>
-            <label class="fld full" id="nomeFld">Nome<input type="text" name="nome" autocomplete="name" required placeholder="Como podemos te chamar?"></label>
+            <label class="fld full" id="nomeFld">Nome<input type="text" name="nome" maxlength="80" autocomplete="name" required placeholder="Como podemos te chamar?"></label>
             <div class="addr full" id="addrBox">
               <div class="full" id="endBox" hidden>
                 <button type="button" class="btn btn-ghost" id="btnEnd">📍 Usar um endereço salvo</button>
@@ -139,11 +141,11 @@ window.TQR_TURNSTILE='';</script>
                 <div id="endLista" hidden></div>
               </div>
               <div class="grid2">
-                <label class="fld full">Rua e número<input type="text" name="rua" autocomplete="street-address" required placeholder="Ex.: Rua Areolino de Abreu, 1234"></label>
+                <label class="fld full">Rua e número<input type="text" name="rua" maxlength="140" autocomplete="street-address" required placeholder="Ex.: Rua Areolino de Abreu, 1234"></label>
                 <label class="fld" id="bairroSelFld" hidden>Bairro<select class="sel" id="bairroSel" aria-label="Bairro"></select></label>
-                <label class="fld" id="bairroTxtFld">Bairro<input type="text" name="bairro" autocomplete="address-level3" required placeholder="Ex.: Jóquei"></label>
-                <label class="fld"><span>Complemento <small>(opcional)</small></span><input type="text" name="comp" placeholder="Apto, bloco, casa"></label>
-                <label class="fld full"><span>Ponto de referência <small>(opcional)</small></span><input type="text" name="ref" placeholder="Ex.: perto da praça"></label>
+                <label class="fld" id="bairroTxtFld">Bairro<input type="text" name="bairro" maxlength="60" autocomplete="address-level3" required placeholder="Ex.: Jóquei"></label>
+                <label class="fld"><span>Complemento <small>(opcional)</small></span><input type="text" name="comp" maxlength="60" placeholder="Apto, bloco, casa"></label>
+                <label class="fld full"><span>Ponto de referência <small>(opcional)</small></span><input type="text" name="ref" maxlength="100" placeholder="Ex.: perto da praça"></label>
                 <label class="check full" id="salvarEndFld" hidden><input type="checkbox" id="salvarEnd" checked><span>Salvar este endereço para os próximos pedidos</span></label>
               </div>
             </div>
@@ -152,7 +154,7 @@ window.TQR_TURNSTILE='';</script>
               <p class="loyal-note">Guardamos seus dados para os seus pontos e o brinde de aniversário. <a href="pontos.html" target="_blank" rel="noopener" style="color:var(--gold2)">Veja como funciona</a>.</p>
               <div class="grid2">
                 <label class="fld">Data de nascimento<input type="date" name="nasc" autocomplete="bday"></label>
-                <label class="fld">E-mail<input type="email" name="email" autocomplete="email" placeholder="voce@email.com"></label>
+                <label class="fld">E-mail<input type="email" name="email" maxlength="120" autocomplete="email" placeholder="voce@email.com"></label>
               </div>
             </details>
           </div>
@@ -166,7 +168,7 @@ window.TQR_TURNSTILE='';</script>
             <label class="opt"><input type="radio" name="pag" value="pix" data-nome="Pix" checked><span>💠 Pix</span></label>
             <label class="opt"><input type="radio" name="pag" value="cartao" data-nome="Cartão"><span>💳 Cartão</span></label>
           </div>
-          <label class="fld full" style="margin-top:14px"><span>Observações <small>(opcional)</small></span><textarea name="obs" rows="2" placeholder="Ex.: entregar depois das 19h"></textarea></label>
+          <label class="fld full" style="margin-top:14px"><span>Observações <small>(opcional)</small></span><textarea name="obs" maxlength="400" rows="2" placeholder="Ex.: entregar depois das 19h"></textarea></label>
         </fieldset>
         <label class="check"><input type="checkbox" name="lembrar" id="lembrar"><span>Lembrar meus dados neste aparelho para o próximo pedido</span></label>
         <div class="p-nav"><button type="button" class="btn btn-ghost" data-prev><span aria-hidden="true">←</span> Voltar</button></div>

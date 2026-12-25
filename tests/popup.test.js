@@ -97,6 +97,8 @@ async function paginaSite(browser, cfg, url, opts = {}) {
   const ctx = await b.newContext({ viewport: { width: 1200, height: 900 } }); const pg = await ctx.newPage(); const perrs = [];
   pg.on('pageerror', e => perrs.push(e.message));
   await ctx.addInitScript(() => { window.__popup = { dados: null, versao: 3 }; window.__rpcResp = { admin_salvar_popup_site: { data: null, error: null }, admin_popup_resultados: { data: { versao: 3, totais: { view: 200, click: 30, cupom: 12, close: 90 }, dias: [{ dia: '2026-12-01', view: 80, click: 10 }, { dia: '2026-12-02', view: 120, click: 20 }] }, error: null } }; });
+  // o painel agora trava a biblioteca do Supabase por hash (SRI); como aqui ela é trocada por uma falsa, tira o hash só neste teste
+  await pg.route('http://localhost:8795/admin/index.html', async r => r.fulfill({ status: 200, contentType: 'text/html', body: fs.readFileSync(path.join(ROOT, 'admin/index.html'), 'utf8').replace(/ integrity="[^"]*"/, '') }));
   await pg.route(/^(?!http:\/\/localhost:8795).*/, async r => { const u = r.request().url(); if (u.includes('supabase') && u.includes('.js')) return r.fulfill({ status: 200, contentType: 'text/javascript', body: FAKE }); r.abort(); });
   await pg.goto('http://localhost:' + PORT + '/admin/index.html'); await pg.waitForTimeout(1500);
   ok(await pg.locator('#tabs button[data-tab="popup"]').count() === 1, 'painel: menu Marketing tem "Popup do site"');

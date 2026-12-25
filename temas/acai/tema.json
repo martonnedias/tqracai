@@ -36,7 +36,7 @@
  "pedido_mont": "✨ Monte o seu açaí: complementos e extras",
  "pedido_sumqty": "3 garrafas de 300 ml",
  "pedido_cbqty": "3 garrafas",
- "conf_msg": "Já estamos separando o seu açaí. A mensagem do pedido abre no nosso WhatsApp para confirmarmos valor, taxa e pagamento.",
+ "conf_msg": "Recebemos o seu pedido! A mensagem abre no nosso WhatsApp para confirmarmos valor, taxa e pagamento. Se ela não abrir, toque em “Abrir confirmação no WhatsApp”.",
  "nota_fotos": "Fotos ilustrativas.",
  "pontos_prox": "a próxima garrafa grátis",
  "pontos_resgate": "minha garrafa grátis",
@@ -57,7 +57,7 @@
     "revenda"
    ],
    "titulo": "Revenda {{loja.nome}} | Para lanchonetes, academias e conveniências",
-   "descricao": "Revenda {{loja.nome}} no seu ponto: produto pronto, de alta saída, para manter no freezer e vender. Fale com a gente."
+   "descricao": "Revenda {{loja.nome}} no seu ponto: produto pronto para manter no freezer e vender. Fale com a gente."
   },
   "sobre": {
    "arquivo": "sobre.html",

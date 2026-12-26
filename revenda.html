@@ -34,7 +34,7 @@ window.TQR_TURNSTILE='';</script>
 {"@context":"https://schema.org","@type":"FoodEstablishment","name":"#TQR Açaí","servesCuisine":"Açaí","telephone":"+55-86-99588-4770","priceRange":"R$ 14–17","address":{"@type":"PostalAddress","addressLocality":"Teresina","addressRegion":"PI","addressCountry":"BR"},"areaServed":"Teresina","openingHours":"Mo-Su 08:00-02:00","paymentAccepted":"Pix, Cartão","taxID":"59.270.529/0001-78","sameAs":["https://instagram.com/tqracai"],"image":"https://martonnedias.github.io/tqracai/img/og-image.jpg"}
 </script>
 
-<link rel="stylesheet" href="site.css?v=ff16b231">
+<link rel="stylesheet" href="site.css?v=14ac9932">
 <link rel="stylesheet" href="tema.css">
 <script src="tema.js?v=fba3b0e2"></script>
 
@@ -97,15 +97,15 @@ window.TQR_TURNSTILE='';</script>
 <div class="mbar" id="mbar"><div class="p">a partir de<b>R$ 14</b></div><a class="btn btn-gold" data-cta="barra-mobile" href="pedido.html"><svg><use href="#bag"/></svg>Fazer pedido</a></div>
 
 <script src="marca-site.js?v=f7f3691c" defer></script>
-<script src="site.js?v=b0455440" defer></script>
+<script src="site.js?v=768545d9" defer></script>
 <script src="efeitos.js?v=1" defer></script>
 <dialog id="pixDlg" style="max-width:380px;width:92vw;border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--text);padding:22px">
   <h2 style="margin:0 0 6px;font-size:1.2rem">Pague com Pix</h2>
   <p style="margin:0 0 10px;color:var(--muted)">Pedido <b data-pix="cod"></b> · <b data-pix="valor"></b></p>
   <p data-pix="teste" hidden style="background:#5a1020;border-radius:10px;padding:8px;font-size:.85rem">PIX DE TESTE – não gera cobrança real.</p>
   <img data-pix="qr" alt="QR Code do Pix" hidden style="width:200px;height:200px;display:block;margin:8px auto;background:#fff;padding:6px;border-radius:10px">
-  <label style="font-size:.85rem;color:var(--muted)">Pix copia e cola</label>
-  <input data-pix="chave" readonly style="width:100%;margin:4px 0 10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)">
+  <label for="pixChave" style="font-size:.85rem;color:var(--muted)">Pix copia e cola</label>
+  <input id="pixChave" data-pix="chave" readonly style="width:100%;margin:4px 0 10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)">
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-gold" data-pix="copiar">Copiar Pix</button><button type="button" class="btn" data-pix="fechar">Fechar</button></div>
   <p data-pix="status" role="status" style="margin:12px 0 0;font-size:.9rem;color:var(--gold2)"></p>
 </dialog>

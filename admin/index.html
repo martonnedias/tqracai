@@ -29,6 +29,8 @@ a{color:var(--brand);text-underline-offset:3px}
 input,textarea{caret-color:var(--brand)}
 input[type=checkbox],input[type=radio]{accent-color:var(--brand)}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.skip{position:absolute;left:12px;top:-60px;z-index:999;background:var(--brand);color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none}.skip:focus{top:12px}
+main:focus{outline:none}
 ::-webkit-scrollbar{height:8px;width:10px}::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px;border:2px solid var(--bg)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 
@@ -685,6 +687,7 @@ dialog .da .btn{min-width:110px}
 </style>
 </head>
 <body>
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <noscript><p style="padding:20px">Ative o JavaScript para usar o painel.</p></noscript>
 
 <section class="login" id="viewLogin" hidden>
@@ -787,7 +790,7 @@ dialog .da .btn{min-width:110px}
 </nav></aside>
   <div class="content">
 
-  <main class="wrap">
+  <main class="wrap" id="conteudo" tabindex="-1">
     <section id="tab-inicio" hidden>
       <div class="ini-top">
         <div><p class="ini-data" id="inicioData"></p><h2 id="inicioSaudacao" class="script-h">Início</h2></div>

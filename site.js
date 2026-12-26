@@ -672,7 +672,7 @@ window.TQR_DEV=(function(){
     window.TQR_registraAparelho=function(code,zap){
       rpc('registrar_aparelho',{p_codigo:code,p_whatsapp:zap},8000).then(function(r){
         if(!r||!r.ok)return;
-        SESS={w:zap,t:r.token};window.TQR_DEV.set(zap,r.token,180);
+        SESS={w:zap,t:r.token};window.TQR_DEV.set(zap,r.token,30);
         var bx=document.getElementById('confAcesso'); if(!bx)return;
         document.getElementById('confAcessoCod').textContent=r.acesso; bx.hidden=false;
         var cp=document.getElementById('confAcessoCp'); if(cp)cp.onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(r.acesso):Promise.reject()).then(function(){b.textContent='Copiado!';},function(){b.textContent='Anote o código acima';});};
@@ -1143,6 +1143,9 @@ window.TQR_DEV=(function(){
       });
       f.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-next],[data-prev]');if(!b)return;if(b.hasAttribute('data-next'))proximo();else mostraPasso(passo-1,true);});
       if(cbBtn)cbBtn.addEventListener('click',function(e){if(passo<3){e.preventDefault();proximo();}});
+      // Enter num campo (cupom, quantidade...) aperta este botão sem querer: antes do pagamento, ele só avança de etapa
+      var envBtn=f.querySelector('button[type=submit]');
+      if(envBtn)envBtn.addEventListener('click',function(e){if(passo<3){e.preventDefault();proximo();}});
       mostraPasso(0);
     }
     f.addEventListener('submit',function(e){
@@ -1219,6 +1222,16 @@ window.TQR_DEV=(function(){
             var hh=document.getElementById('estqMsg');avisoEstq(me?('Acabou: só temos '+pocas(+me[2])+' de '+me[1]+'. Ajuste o pedido e envie de novo.'):'Escolha o sabor de cada garrafa.');
             ir(hh);hh.scrollIntoView({block:'center'});
             rpc('obter_vitrine',{},6000).then(function(V){setEstoque(V);update();}).catch(function(){});
+            return;
+          }
+          // O banco RECUSOU o pedido (erro 4xx: cupom, dado inválido, limite de pedidos): não finge que enviou nem abre o WhatsApp,
+          // porque o pedido não entra no painel. Rede fora do ar, tempo esgotado ou erro 5xx continuam abrindo o WhatsApp (a venda não se perde).
+          var hs=/^http(\d+)$/.exec((e&&e.message)||'');
+          if(hs&&+hs[1]>=400&&+hs[1]<500){
+            btn.disabled=false;btn.innerHTML=lbl;
+            var rm=document.getElementById('estqMsg');
+            avisoEstq(/muitos_pedidos|muitas_tentativas/.test(em)?'Muitos pedidos em pouco tempo. Espere alguns minutos e envie de novo, ou chame a gente no WhatsApp.':'Não conseguimos registrar o pedido. Confira os dados (e o cupom, se usou) e envie de novo.');
+            if(rm){ir(rm);rm.scrollIntoView({block:'center'});}
             return;
           }
           go(null);}).then(resetTs);

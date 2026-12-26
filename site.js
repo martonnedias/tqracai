@@ -1,5 +1,9 @@
 function br(t){return window.TQR_br?window.TQR_br(t):t;}
 var UN1=document.documentElement.dataset.unid||'garrafa',UNS=document.documentElement.dataset.unids||'garrafas',PROX=document.documentElement.dataset.prox||'a próxima garrafa grátis',RESG=document.documentElement.dataset.resg||'minha garrafa grátis',PFX=document.documentElement.dataset.prefixo||'TQR';
+/* Preços de RESERVA (só valem se o banco não responder). Vêm do <html data-p-*>, gerado de temas/<tema>/tema.json; o painel manda nos preços. */
+var PD=document.documentElement.dataset,P0={un:+PD.pUn||0,combo:PD.pC?{q:+PD.pCq,preco:+PD.pC}:null,faixa:PD.pF?{min:+PD.pFm,preco:+PD.pF,frete:true}:null};
+window.TQR_PRECOS={combo:P0.combo,faixa:P0.faixa};
+function TQR_setPrecos(c,f){window.TQR_PRECOS={combo:c,faixa:f};if(window.TQR_relink)window.TQR_relink();}
 window.TQR_DEV=(function(){
   // aparelho reconhecido: chave secreta guardada neste aparelho (liberada no primeiro pedido), abre pontos e endereços salvos
   var K='tqr_dev';
@@ -11,16 +15,17 @@ window.TQR_DEV=(function(){
   };
 })();
 (function(){
+  function brs(v){return 'R$ '+Number(v).toFixed(2).replace('.',',').replace(',00','');}
   var MSG={
     padrao:'Olá, TQR Açaí! 💜 Vim pelo site e quero fazer meu pedido.\n\n🥤 Quantidade: __ garrafa(s) de 300 ml\n🛵 Entrega ou retirada: __\n📍 Bairro: __\n💳 Pagamento: Pix ou cartão\n\nPode me confirmar o total?',
-    combo:'Olá, TQR Açaí! 💜 Vim pelo site e quero o *Combo 3 por R$ 45*.\n\n🛵 Entrega ou retirada: __\n📍 Bairro: __\n💳 Pagamento: Pix ou cartão',
-    kit:'Olá, TQR Açaí! 💜 Vim pelo site e quero *5 ou mais garrafas* (R$ 14 cada + entrega grátis).\n\n🥤 Quantidade: __\n📍 Bairro: __\n💳 Pagamento: Pix ou cartão',
+    combo:function(){var c=(window.TQR_PRECOS||{}).combo;return 'Olá, TQR Açaí! 💜 Vim pelo site e quero '+(c?'o *Combo '+c.q+' por '+brs(c.preco)+'*':'o combo')+'.\n\n🛵 Entrega ou retirada: __\n📍 Bairro: __\n💳 Pagamento: Pix ou cartão';},
+    kit:function(){var f=(window.TQR_PRECOS||{}).faixa;return 'Olá, TQR Açaí! 💜 Vim pelo site e quero '+(f?'*'+f.min+' ou mais garrafas* ('+brs(f.preco)+' cada'+(f.frete?' + entrega grátis':'')+')':'*várias garrafas*')+'.\n\n🥤 Quantidade: __\n📍 Bairro: __\n💳 Pagamento: Pix ou cartão';},
     contato:'Olá, TQR Açaí! 💜 Vim pelo site e tenho uma dúvida.',
     revenda:'Olá, TQR Açaí! Vim pelo site e quero saber como revender o #TQR Açaí no meu negócio.\n\n🏪 Tipo de negócio: __\n📍 Bairro: __\n📦 Quantidade estimada por semana: __'
   };
   // Os links usam o número vigente (window.TQR_FONE); o painel pode trocá-lo, então os links são refeitos quando a configuração chega.
   window.TQR_relink=function(){document.querySelectorAll('[data-wa]').forEach(function(a){
-    a.href='https://wa.me/'+window.TQR_FONE+'?text='+encodeURIComponent(br(MSG[a.dataset.wa]||MSG.contato));});};
+    a.href='https://wa.me/'+window.TQR_FONE+'?text='+encodeURIComponent(br((function(m){return typeof m==='function'?m():m;})(MSG[a.dataset.wa]||MSG.contato)));});};
   window.TQR_relink();
   document.querySelectorAll('[data-wa]').forEach(function(a){
     a.target='_blank'; a.rel='noopener';
@@ -77,7 +82,7 @@ window.TQR_DEV=(function(){
   (function(){
     if(document.getElementById('orderForm')) return;
     var SB={url:'https://elaczoriyaejkixkubxn.supabase.co',key:'sb_publishable_NscsoGdrovVNuBol72Rh3Q_ov8i8lGv'};
-    var UN=16.99, COMBO={q:3,preco:45}, FAIXA={min:5,preco:14,frete:true}, QMIN=1, QMAX=99;
+    var UN=P0.un, COMBO=P0.combo, FAIXA=P0.faixa, QMIN=1, QMAX=99;
     function rpc(fn,args,ms){
       var ac=window.AbortController?new AbortController():null, t=ac&&setTimeout(function(){ac.abort();},ms||7000);
       return fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(args),signal:ac?ac.signal:undefined})
@@ -175,8 +180,12 @@ window.TQR_DEV=(function(){
         if(x.tipo==='combo'&&r.itens&&r.itens.length===1&&r.itens[0].produto_id===MAIN.id){var c={q:r.itens[0].qtd,preco:+r.preco};if(!COMBO||c.preco/c.q<COMBO.preco/COMBO.q)COMBO=c;}
         if(x.tipo==='faixa_quantidade'&&r.produto_id===MAIN.id){var fx={min:+r.min,preco:+r.preco_unit,frete:!!x.frete_gratis};if(!FAIXA||fx.preco<FAIXA.preco)FAIXA=fx;}
       });
-      document.querySelectorAll('[data-v]').forEach(function(e){var k=e.dataset.v,v=null;
-        if(k==='combo-total'&&COMBO)v=rs(COMBO.preco);else if(k==='combo-un'&&COMBO)v=rs(COMBO.preco/COMBO.q);else if(k==='faixa-un'&&FAIXA)v=rs(FAIXA.preco);
+      TQR_setPrecos(COMBO,FAIXA);
+      document.querySelectorAll('[data-v]').forEach(function(e){var k=e.dataset.v,f=e.dataset.fmt==='c'?brl:rs,v=null;
+        if(k==='un')v=f(UN);
+        else if(COMBO&&k==='combo-total')v=f(COMBO.preco);else if(COMBO&&k==='combo-un')v=f(COMBO.preco/COMBO.q);else if(COMBO&&k==='combo-q')v=String(COMBO.q);
+        else if(COMBO&&k==='eco')v=f(COMBO.q*UN-COMBO.preco);else if(COMBO&&k==='sub')v=f(COMBO.q*UN);
+        else if(FAIXA&&k==='faixa-un')v=f(FAIXA.preco);else if(FAIXA&&k==='faixa-min')v=String(FAIXA.min);else if(FAIXA&&k==='faixa-total')v=f(FAIXA.min*FAIXA.preco);
         if(v)e.textContent=v;});
       var plans=document.querySelector('#ofertas .plans');
       if(plans){plans.textContent='';ofertasDe(V).forEach(function(o){plans.appendChild(cardOferta(o));});}
@@ -202,14 +211,14 @@ window.TQR_DEV=(function(){
   (function(){
     var f=document.getElementById('orderForm'); if(!f) return;
     // Valores padrão (prévia local) usados só se o servidor não responder. O total oficial vem de simular_pedido.
-    var UN=16.99, QMIN=1, QMAX=99, COMBO={q:3,preco:45}, FAIXA={min:5,preco:14,frete:true};
+    var UN=P0.un, QMIN=1, QMAX=99, COMBO=P0.combo, FAIXA=P0.faixa;
     var PRODS=[], MAIN=null, EXTRA={}, BAIRROS=[], SIM=null, simTmr=null, simCache={}, GRUPOS=[], MONT=[];
     // Modo "carrinho" (cardápio por categoria, vários produtos, cada um com as suas opções). O padrão é "garrafa".
     var CARRINHO=false, CART=[], VIT=null, CATSEL=null;
     try{if(localStorage.getItem('tqr_modo')==='carrinho'){CARRINHO=true;f.classList.add('modo-carrinho');}}catch(e){}
     var qty=f.querySelector('#qty'), addr=document.getElementById('addrBox');
     function brl(v){return 'R$ '+Number(v).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
-    function rs(v){return brl(v).replace(',00','');}  // "R$ 14" ou "R$ 16,99"
+    function rs(v){return brl(v).replace(',00','');}  // sem centavos quando redondo
     function nome1(){return MAIN?MAIN.nome:'Açaí tradicional 300 ml';}
     function calc(q){
       var full=q*UN, total, label, free=false;
@@ -973,6 +982,7 @@ window.TQR_DEV=(function(){
         if(x.tipo==='combo'&&r.itens&&r.itens.length===1&&r.itens[0].produto_id===MAIN.id){var c={q:r.itens[0].qtd,preco:+r.preco};if(!COMBO||c.preco/c.q<COMBO.preco/COMBO.q)COMBO=c;}
         if(x.tipo==='faixa_quantidade'&&r.produto_id===MAIN.id){var fx={min:+r.min,preco:+r.preco_unit,frete:!!x.frete_gratis};if(!FAIXA||fx.preco<FAIXA.preco)FAIXA=fx;}
       });
+      TQR_setPrecos(COMBO,FAIXA);
       var plans=document.querySelector('#ofertas .plans');
       if(plans){plans.textContent='';ofertasDe(V).forEach(function(o){plans.appendChild(cardOferta(o));});}
       var ch=f.querySelectorAll('.qchips button');

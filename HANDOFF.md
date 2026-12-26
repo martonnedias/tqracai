@@ -49,7 +49,7 @@ Este quadro substitui as listas antigas das seções 5.x onde houver conflito. `
 
 Dados do negócio (não inventar outros):
 
-- Produto: açaí tradicional 300 ml. Preços: 1 un R$ 16,99; combo de 3 por R$ 42,00; 4 un = R$ 58,99 (combo + 1 avulsa); a partir de 5 un, R$ 14,00 cada com entrega grátis. Pix e cartão. Atendimento das 8h às 2h.
+- Produto: açaí tradicional 300 ml. Preços: 1 un R$ 16,99; combo de 3 por R$ 45,00; 4 un = R$ 61,99 (combo + 1 avulsa); a partir de 5 un, R$ 14,00 cada com entrega grátis. Pix e cartão. Atendimento das 8h às 2h.
 - WhatsApp original da loja: (86) 99588-4770 (`5586995884770`). **Hoje o site envia pedidos para um número de teste: (86) 99414-4709 (`5586994144709`)**, definido em `window.TQR_FONE` no começo do `index.html`. Voltar ao original quando o dono pedir.
 - Instagram @tqracai. CNPJ 59.270.529/0001-78.
 
@@ -216,7 +216,7 @@ Status em 12/10/2026 (código na branch `claude/bold-lovelace-25ml91`; **migraç
 
 Regras do motor de preço: uma promoção por pedido (a mais vantajosa para o cliente); cupom só vale digitado; desempate por prioridade; frete grátis de uma promoção só vale quando a regra dela se aplica; brinde conta como benefício e não entra no contador de vendidos; limite de usos é reservado com trava na criação do pedido.
 
-Pendências conhecidas desta rodada: textos fixos de marketing no HTML (hero, textos de SEO, mensagens de WhatsApp dos botões "Combo"/"Kit") ainda citam R$ 16,99/R$ 42/R$ 14 e não mudam sozinhos; entrega por aplicativo não tem taxa no sistema (combinada no WhatsApp); o código de verificação é enviado manualmente pelo dono (guardado em texto por até 10 min no banco, ver comentário da migração 06); `cliente_cadastrado` continua permitindo testar números.
+Pendências conhecidas desta rodada: (resolvido) os preços do site, do blog, dos Termos e das mensagens de WhatsApp agora vêm do painel; só a descrição do Google e os dados estruturados usam a cópia de reserva de `temas/acai/tema.json` (bloco `precos`), que precisa ser atualizada à mão e gerada de novo quando o painel mudar; entrega por aplicativo não tem taxa no sistema (combinada no WhatsApp); o código de verificação é enviado manualmente pelo dono (guardado em texto por até 10 min no banco, ver comentário da migração 06); `cliente_cadastrado` continua permitindo testar números.
 
 ## 6. Especificação resumida das fases (modelo de dados completo)
 

@@ -12,6 +12,7 @@ Site estático (GitHub Pages) + painel "Central TQR" (`admin/`) + banco Supabase
 ## Como o site é feito
 - Páginas geradas: `index.html`, `pedido.html`, `sobre.html`, `pontos.html`, `revenda.html`, `blog/*.html`, `politicas/*.html`. **Nunca edite à mão.** Edite as fontes (`temas/base/*.tpl.html`, `temas/acai/blocos/*.html`, `temas/_comum/blocos/*.html`, `temas/acai/tema.json`, `blog/gerar_blog.py`, `politicas/gerar_politicas.py`) e rode `python3 temas/gerar_site.py`, `python3 blog/gerar_blog.py`, `python3 politicas/gerar_politicas.py`.
 - Escritos à mão: `site.js`, `site.css`, `admin/`, `mestre/`, `popup-site.js`, `prova-social.js`.
+- **Preços nunca ficam escritos à mão.** Quem manda é o painel (Produtos e Promoções). Nas fontes use `{{p.chave}}` (blog e políticas: `[[p.chave]]`) com `<span data-v="chave">` para o navegador trocar pelo valor do painel; a única cópia de reserva é o bloco `precos` de `temas/acai/tema.json`. Detalhes em `temas/LEIA-ME.md`. O teste `tests/precos.test.js` falha se aparecer preço fixo.
 - Testes: `tests/*.test.js` (Playwright, Chromium já instalado) e `tests/*.test.sql` (num Postgres descartável, nunca na loja). Rode todos antes de abrir PR.
 
 ## Skills do projeto

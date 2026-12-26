@@ -40,6 +40,11 @@ Os temas `hamburgueria` e `pizzaria` não declaram `paginas` e seguem com tudo n
 3. No banco do cliente: aplicar as migrações, `modo_cardapio` igual ao do tema e, em Personalização > Site, o nome, logo e cores.
 4. O prefixo do código do pedido (`TQR-0007`) é definido no banco; o `prefixo_pedido` do `loja.json` só controla os exemplos mostrados no site.
 
+## Preços (um lugar só)
+- **Quem manda é o painel** (Central TQR > Produtos e Promoções). O site, o blog e os Termos preenchem os `<span data-v="...">` com os valores do painel quando a página abre (`obter_vitrine`): `site.js` na home e no pedido, `precos-site.js` no blog e nos Termos. As mensagens de WhatsApp dos botões também são montadas com esses valores.
+- **Reserva:** o bloco `precos` do `tema.json` (`un`, `combo_q`, `combo`, `faixa_min`, `faixa`) é a única cópia no código. Ela aparece só se o banco não responder e em textos que o navegador não troca (descrição do Google, dados estruturados). Se o painel mudar o preço, atualize esse bloco e rode os geradores.
+- **Nunca escreva preço à mão** em template, bloco, gerador ou JS: use `{{p.chave}}` (veja `temas/precos.py`), e `[[p.chave]]` no blog e nas políticas. O teste `tests/precos.test.js` falha se aparecer preço fixo.
+
 ## Cuidados
 - O teste `test44` (suíte de testes) exige que o tema `acai` gere **exatamente** o `index.html`, `pedido.html` e `tema.css` publicados.
 - Textos que citam fatos (números de clientes, prêmios, história) não entram nos temas genéricos: só frases que valem para qualquer loja do segmento.

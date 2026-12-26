@@ -1,6 +1,20 @@
 # Gera as páginas do blog da TQR Açaí. Rode: python gerar_blog.py
 import json, os, html, hashlib, re
 D = os.path.dirname(os.path.abspath(__file__))
+
+# Preços: vêm do painel (precos-site.js preenche os data-v). Aqui só a RESERVA, que sai de temas/<tema>/tema.json (um lugar só).
+import sys
+sys.path.insert(0, os.path.join(D, "..", "temas"))
+import precos
+_LOJA = json.load(open(os.path.join(D, "..", "loja.json"), encoding="utf-8"))
+_TEMA = json.load(open(os.path.join(D, "..", "temas", _LOJA["tema"], "tema.json"), encoding="utf-8"))
+P = precos.montar(_TEMA.get("precos"))
+PRECOS_V = hashlib.md5(open(os.path.join(D, "..", "precos-site.js"), "rb").read()).hexdigest()[:8]
+
+
+def pv(texto):
+    """Troca [[p.chave]] pelo preço de reserva formatado. Falta de chave = erro (nada de preço esquecido à mão)."""
+    return re.sub(r"\[\[p\.([a-z0-9_]+)\]\]", lambda m: P[m.group(1)], texto)
 WA = "https://wa.me/5586995884770?text="
 from urllib.parse import quote
 POPUP_V = hashlib.md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "popup-site.js"), "rb").read()).hexdigest()[:8]
@@ -96,7 +110,7 @@ ARTICLES = [
 <ul>
   <li><strong>Treino à tarde ou à noite:</strong> tire a garrafa do freezer pela manhã e leve gelada para a academia.</li>
   <li><strong>Treino de manhã cedo:</strong> deixe uma garrafa na geladeira desde a noite anterior e tome ao voltar para casa.</li>
-  <li><strong>Semana cheia de treinos:</strong> o kit de 5 garrafas sai por R$ 14 cada e a entrega é grátis.</li>
+  <li><strong>Semana cheia de treinos:</strong> o kit de <span data-v="faixa-min">[[p.faixa_min]]</span> garrafas sai por <span data-v="faixa-un">[[p.faixa]]</span> cada e a entrega é grátis.</li>
 </ul>
 """,
 },
@@ -129,9 +143,9 @@ ARTICLES = [
 <p>Quanto mais garrafas você leva, menos paga por cada uma:</p>
 <table>
   <tr><th>Pedido</th><th>Preço por garrafa</th><th>Total</th></tr>
-  <tr><td>1 garrafa</td><td>R$ 16,99</td><td>R$ 16,99</td></tr>
-  <tr><td>Combo 3</td><td>R$ 14,00</td><td>R$ 42,00</td></tr>
-  <tr><td>5 garrafas</td><td>R$ 14,00 + entrega grátis</td><td>R$ 70,00</td></tr>
+  <tr><td>1 garrafa</td><td><span data-v="un" data-fmt="c">[[p.un_c]]</span></td><td><span data-v="un" data-fmt="c">[[p.un_c]]</span></td></tr>
+  <tr><td>Combo <span data-v="combo-q">[[p.combo_q]]</span></td><td><span data-v="combo-un" data-fmt="c">[[p.combo_un_c]]</span></td><td><span data-v="combo-total" data-fmt="c">[[p.combo_c]]</span></td></tr>
+  <tr><td><span data-v="faixa-min">[[p.faixa_min]]</span> garrafas</td><td><span data-v="faixa-un" data-fmt="c">[[p.faixa_c]]</span> + entrega grátis</td><td><span data-v="faixa-total" data-fmt="c">[[p.faixa_total_c]]</span></td></tr>
 </table>
 <p>Com o kit de 5, você garante uma garrafa por dia útil e não paga a entrega. É o jeito mais econômico de manter o freezer abastecido.</p>
 """,
@@ -190,8 +204,9 @@ FOOT = """<footer><div class="wrap">
 <script src="../marca-site.js?v=1" defer></script>
 <script src="../blog/menu.js?v=2" defer></script>
 <script src="../prova-social.js" data-local="blog" defer></script>
+<script src="../precos-site.js?v={precos_v}" defer></script>
 <script src="../popup-site.js?v={popup_v}" data-local="blog" defer></script>
-</body></html>""".format(wa=WA_MSG, popup_v=POPUP_V)
+</body></html>""".format(wa=WA_MSG, popup_v=POPUP_V, precos_v=PRECOS_V)
 
 def dim(rel):
     """width/height reais da imagem (o navegador reserva o espaço antes de baixar: sem pulo de layout)."""
@@ -244,13 +259,13 @@ for a in ARTICLES:
   <div class="cta">
     <img src="../img/rotulo.webp" alt="" width="110" height="110" loading="lazy">
     <div><h3>Bateu a vontade? <span class="gold">Tem #TQR no seu bairro.</span></h3>
-    <p>300 ml por R$ 16,99 · Combo 3 por R$ 42 · 5 ou mais a R$ 14 cada com entrega grátis. Delivery em toda Teresina, das 8h às 2h.</p>
+    <p>300 ml por <span data-v="un">[[p.un]]</span> · Combo <span data-v="combo-q">[[p.combo_q]]</span> por <span data-v="combo-total">[[p.combo]]</span> · <span data-v="faixa-min">[[p.faixa_min]]</span> ou mais a <span data-v="faixa-un">[[p.faixa]]</span> cada com entrega grátis. Delivery em toda Teresina, das 8h às 2h.</p>
     <div class="btns"><a class="btn btn-gold" href="../pedido.html">Montar meu pedido</a></div></div>
   </div>
 </main>
 <section class="related"><div class="wrap"><h2>Leia também</h2><div class="cards">{''.join(card(x) for x in rel)}</div></div></section>
 """ + FOOT
-    open(os.path.join(D, a["slug"] + ".html"), "w", encoding="utf-8").write(page)
+    open(os.path.join(D, a["slug"] + ".html"), "w", encoding="utf-8").write(pv(page))
 
 schema = {"@context": "https://schema.org", "@graph": [
     {"@type": "Blog", "@id": BASE + "blog/#blog", "url": BASE + "blog/", "name": "Blog #TQR Açaí", "inLanguage": "pt-BR", "publisher": NEG,
@@ -264,5 +279,5 @@ idx = head("Blog #TQR Açaí | Dicas de açaí na garrafa em Teresina",
 <p>Como conservar, quando tomar e como economizar no seu açaí de todo dia.</p></div></section>
 <main class="wrap" id="conteudo"><div class="cards">{''.join(card(a) for a in ARTICLES)}</div></main>
 """ + FOOT
-open(os.path.join(D, "index.html"), "w", encoding="utf-8").write(idx)
+open(os.path.join(D, "index.html"), "w", encoding="utf-8").write(pv(idx))
 print("Blog gerado:", len(ARTICLES), "artigos")

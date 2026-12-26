@@ -10,6 +10,8 @@ Nos blocos e no esqueleto (temas/base/index.tpl.html), {{loja.x}} e {{tema.x}} v
 """
 import argparse, base64, colorsys, hashlib, html, json, os, re, sys
 
+import precos  # preços de reserva (temas/precos.py)
+
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VAR = re.compile(r"\{\{([a-z0-9_]+(?:\.[a-z0-9_]+)?)\}\}")
 
@@ -181,7 +183,10 @@ def main():
     if not os.path.isdir(pasta):
         sys.exit(f"ERRO: tema '{tid}' não existe em temas/")
     tema = carregar_json(os.path.join(pasta, "tema.json"))
-    ctx = {"loja": loja, "tema": tema}
+    p = precos.montar(tema.get("precos"))
+    if p and tema.get("produto"):
+        tema["produto"]["preco"] = p["un_schema"]  # um preço só: o da reserva em tema.json
+    ctx = {"loja": loja, "tema": tema, "p": p}
 
     paginas = tema.get("paginas", {})
 

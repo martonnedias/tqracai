@@ -29,7 +29,7 @@
       <div class="plan rv">
         <div class="pimg cover"><img src="img/hf-hero.webp" alt="1 garrafa #TQR Açaí" width="760" height="943" loading="lazy" style="object-position:50% 40%"></div>
         <h3>Unidade</h3><div class="qty">1 garrafa de 300 ml</div>
-        <div class="val"><small>R$</small>16,99</div>
+        <div class="val"><small>R$</small>{{p.un_n}}</div>
         <div class="unit">Pra matar a vontade agora</div>
         <ul><li>Pedido mínimo de 1 garrafa</li><li>Delivery ou retirada</li></ul>
         <a class="btn btn-ghost" href="pedido.html?q=1" data-qty="1">Pedir 1 garrafa</a>
@@ -37,17 +37,17 @@
       <div class="plan best rv">
         <span class="ribbon">Mais pedido</span>
         <div class="pimg cover"><img src="img/hf-combo.webp" alt="Combo com 3 garrafas #TQR Açaí" width="720" height="720" loading="lazy"></div>
-        <h3>Combo 3</h3><div class="qty">3 garrafas de 300 ml</div>
-        <div class="val"><small>R$</small>45</div>
-        <div class="unit">R$ 15 cada<br><span class="save">Economize R$ 5,97</span></div>
+        <h3>Combo {{p.combo_q}}</h3><div class="qty">{{p.combo_q}} garrafas de 300 ml</div>
+        <div class="val"><small>R$</small>{{p.combo_n}}</div>
+        <div class="unit">{{p.combo_un}} cada<br><span class="save">Economize {{p.eco_c}}</span></div>
         <ul><li>Uma pra hoje e duas pro freezer</li><li>Delivery ou retirada</li></ul>
         <a class="btn btn-gold" href="pedido.html?q=3" data-qty="3">Quero o combo</a>
       </div>
       <div class="plan rv">
         <div class="pimg cover kit"><img src="img/kit5.webp" alt="Kit com 5 garrafas #TQR Açaí" width="820" height="596" loading="lazy"></div>
         <h3>5 ou mais</h3><div class="qty">a partir de 5 garrafas</div>
-        <div class="val"><small>R$</small>14<small style="font-size:.9rem;margin-left:4px">/cada</small></div>
-        <div class="unit">+ <b>entrega grátis</b><br><span class="save">5 garrafas por R$ 70</span></div>
+        <div class="val"><small>R$</small>{{p.faixa_n}}<small style="font-size:.9rem;margin-left:4px">/cada</small></div>
+        <div class="unit">+ <b>entrega grátis</b><br><span class="save">{{p.faixa_min}} garrafas por {{p.faixa_total}}</span></div>
         <ul><li>Estoque da semana para a família</li><li>Frete por nossa conta</li></ul>
         <a class="btn btn-ghost" href="pedido.html?q=5" data-qty="5">Pedir 5 ou mais</a>
       </div>

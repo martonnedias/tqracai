@@ -1,6 +1,20 @@
 # Gera as páginas de políticas da TQR Açaí. Edite os DADOS abaixo e rode: python gerar_politicas.py
-import os, html, hashlib, json
+import os, html, hashlib, json, re
 D = os.path.dirname(os.path.abspath(__file__))
+
+# Preços: vêm do painel (precos-site.js preenche os data-v). Aqui só a RESERVA, que sai de temas/<tema>/tema.json (um lugar só).
+import sys
+sys.path.insert(0, os.path.join(D, "..", "temas"))
+import precos
+_LOJA = json.load(open(os.path.join(D, "..", "loja.json"), encoding="utf-8"))
+_TEMA = json.load(open(os.path.join(D, "..", "temas", _LOJA["tema"], "tema.json"), encoding="utf-8"))
+P = precos.montar(_TEMA.get("precos"))
+PRECOS_V = hashlib.md5(open(os.path.join(D, "..", "precos-site.js"), "rb").read()).hexdigest()[:8]
+
+
+def pv(texto):
+    """Troca [[p.chave]] pelo preço de reserva formatado. Falta de chave = erro (nada de preço esquecido à mão)."""
+    return re.sub(r"\[\[p\.([a-z0-9_]+)\]\]", lambda m: P[m.group(1)], texto)
 
 # ====== PREENCHA COM OS DADOS DO NEGÓCIO ======
 DADOS = {
@@ -145,9 +159,9 @@ PAGES = [
 <h2>4. Preços e promoções</h2>
 <table>
 <tr><th>Opção</th><th>Preço</th></tr>
-<tr><td>1 garrafa</td><td>R$ 16,99</td></tr>
-<tr><td>Combo 3 garrafas</td><td>R$ 42,00</td></tr>
-<tr><td>5 garrafas ou mais</td><td>R$ 14,00 cada, com entrega grátis</td></tr>
+<tr><td>1 garrafa</td><td><span data-v="un" data-fmt="c">[[p.un_c]]</span></td></tr>
+<tr><td>Combo <span data-v="combo-q">[[p.combo_q]]</span> garrafas</td><td><span data-v="combo-total" data-fmt="c">[[p.combo_c]]</span></td></tr>
+<tr><td><span data-v="faixa-min">[[p.faixa_min]]</span> garrafas ou mais</td><td><span data-v="faixa-un" data-fmt="c">[[p.faixa_c]]</span> cada, com entrega grátis</td></tr>
 </table>
 <p>Os preços podem mudar sem aviso prévio, mas o valor confirmado no WhatsApp no momento do pedido será respeitado. Promoções têm as condições e a validade informadas na divulgação e não são cumulativas, salvo aviso em contrário. Em caso de erro evidente de preço no site, informaremos você antes de concluir o pedido.</p>
 
@@ -289,11 +303,12 @@ mark.fill{{background:#f3cf7f;color:#2a0838;padding:0 4px;border-radius:4px;font
 <script src="../marca-site.js?v=1" defer></script>
 <script src="../blog/menu.js?v=2" defer></script>
 <script src="../prova-social.js" data-local="politicas" defer></script>
+<script src="../precos-site.js?v={PRECOS_V}" defer></script>
 <script src="../popup-site.js?v={POPUP_V}" data-local="politicas" defer></script>
 </body></html>"""
 
 for slug, title, desc, body in PAGES:
-    open(os.path.join(D, slug + ".html"), "w", encoding="utf-8").write(page(slug, title, desc, body()))
+    open(os.path.join(D, slug + ".html"), "w", encoding="utf-8").write(pv(page(slug, title, desc, body())))
 print("Políticas geradas:", ", ".join(s + ".html" for s, *_ in PAGES))
 faltando = [k for k, x in DADOS.items() if x.startswith("[PREENCHER")]
 if faltando: print("ATENÇÃO: ainda falta preencher:", ", ".join(faltando))

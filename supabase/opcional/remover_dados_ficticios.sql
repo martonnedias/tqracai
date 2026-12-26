@@ -20,6 +20,8 @@ delete from public.produto_receitas where insumo_id in (select id from public.in
   ('Polpa de açaí','Polpa de cupuaçu','Xarope de guaraná','Granola','Adoçante','Garrafa 300 ml','Garrafa 500 ml','Tampa','Rótulo'));
 delete from public.historico_custo_produto where motivo like '%exemplo%' or motivo like 'Custo de %';
 update public.custos_produto set custo_atual = 0, custo_extra = 0;
+delete from public.opcao_receitas where insumo_id in (select id from public.insumos where nome in
+  ('Polpa de açaí','Polpa de cupuaçu','Xarope de guaraná','Granola','Adoçante','Garrafa 300 ml','Garrafa 500 ml','Tampa','Rótulo'));
 delete from public.insumos where nome in ('Polpa de açaí','Polpa de cupuaçu','Xarope de guaraná','Granola','Adoçante','Garrafa 300 ml','Garrafa 500 ml','Tampa','Rótulo');
 -- obs.: se você já usou esses nomes de insumo com dados reais, não rode este bloco.
 commit;

@@ -254,6 +254,7 @@ mark.fill{{background:#f3cf7f;color:#2a0838;padding:0 4px;border-radius:4px;font
 </style>
 <script src="../tema.js?v=1"></script>
 </head><body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <header class="top"><div class="wrap">
   <a class="brand" href="../index.html"><img src="../img/rotulo-128.webp" alt="" width="42" height="42"><span>#TQR Açaí</span></a>
   <nav class="nav" id="menuNav" aria-label="Menu"><a href="../index.html#sabores">Cardápio</a><a href="../index.html#como">Como funciona</a><a href="../sobre.html">Sobre</a><a href="../blog/index.html">Blog</a><a class="nav-extra" href="../pontos.html">Meus pontos</a><button type="button" class="nav-tema" data-tema-toggle aria-pressed="false"><span class="tema-lbl">Tema claro</span><span class="tema-sw" aria-hidden="true"><svg class="i-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg><svg class="i-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span></button></nav>
@@ -262,7 +263,7 @@ mark.fill{{background:#f3cf7f;color:#2a0838;padding:0 4px;border-radius:4px;font
   <a class="btn btn-gold" href="../pedido.html">Fazer pedido</a>
   <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuNav" aria-label="Abrir menu"><span></span><span></span><span></span></button>
 </div></header>
-<main class="narrow">
+<main class="narrow" id="conteudo">
   <div class="crumbs"><a href="../index.html">Início</a> › Políticas</div>
   <nav class="pol-nav" aria-label="Políticas">{links}</nav>
   <div class="a-head"><h1>{title}</h1><div class="meta">Última atualização: {DADOS['atualizado']}</div></div>
@@ -273,7 +274,7 @@ mark.fill{{background:#f3cf7f;color:#2a0838;padding:0 4px;border-radius:4px;font
 <div>WhatsApp: <a href="{WA}" target="_blank" rel="noopener">{v('whatsapp')}</a> · {v('email')}<br>{" · ".join(f'<a href="{s}.html">{t}</a>' for s, t in TITLES.items())}</div>
 </div><div class="wrap"><p class="dev-credit">Desenvolvido por <b>MD Solution</b></p></div></footer>
 <script src="../marca-site.js?v=1" defer></script>
-<script src="../blog/menu.js" defer></script>
+<script src="../blog/menu.js?v=2" defer></script>
 <script src="../prova-social.js" data-local="politicas" defer></script>
 <script src="../popup-site.js?v={POPUP_V}" data-local="politicas" defer></script>
 </body></html>"""

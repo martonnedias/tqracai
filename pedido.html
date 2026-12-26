@@ -29,7 +29,7 @@ window.TQR_FONE='5586994144709';
 /* Proteção contra robôs (Cloudflare Turnstile). Vazio = desligado e o pedido vai direto ao banco.
    Preencher só depois de publicar a função supabase/functions/criar-pedido (veja o README dela). */
 window.TQR_TURNSTILE='';</script>
-<link rel="stylesheet" href="site.css?v=15b0dd87">
+<link rel="stylesheet" href="site.css?v=e9f7b7fc">
 <link rel="stylesheet" href="tema.css">
 <script src="tema.js?v=fba3b0e2"></script>
 </head>
@@ -239,7 +239,7 @@ window.TQR_TURNSTILE='';</script>
 </div>
 
 <script src="marca-site.js?v=f7f3691c" defer></script>
-<script src="site.js?v=05cad0ba" defer></script>
+<script src="site.js?v=e2ef5a7d" defer></script>
 <script src="efeitos.js?v=9d4ea149" defer></script>
 <dialog id="optDlg" class="opt-dlg" aria-label="Escolha as opções"></dialog>
 <dialog id="pixDlg" style="max-width:380px;width:92vw;border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--text);padding:22px">
@@ -247,8 +247,8 @@ window.TQR_TURNSTILE='';</script>
   <p style="margin:0 0 10px;color:var(--muted)">Pedido <b data-pix="cod"></b> · <b data-pix="valor"></b></p>
   <p data-pix="teste" hidden style="background:#5a1020;border-radius:10px;padding:8px;font-size:.85rem">PIX DE TESTE – não gera cobrança real.</p>
   <img data-pix="qr" alt="QR Code do Pix" width="200" height="200" hidden style="width:200px;height:200px;display:block;margin:8px auto;background:#fff;padding:6px;border-radius:10px">
-  <label style="font-size:.85rem;color:var(--muted)">Pix copia e cola</label>
-  <input data-pix="chave" readonly style="width:100%;margin:4px 0 10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)">
+  <label for="pixChave" style="font-size:.85rem;color:var(--muted)">Pix copia e cola</label>
+  <input id="pixChave" data-pix="chave" readonly style="width:100%;margin:4px 0 10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)">
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-gold" data-pix="copiar">Copiar Pix</button><button type="button" class="btn" data-pix="fechar">Fechar</button></div>
   <p data-pix="status" role="status" style="margin:12px 0 0;font-size:.9rem;color:var(--gold2)"></p>
 </dialog>

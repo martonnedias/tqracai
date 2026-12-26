@@ -145,6 +145,7 @@ def head(title, desc, canonical_rel, img, schema):
 <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 <script src="../tema.js?v=1"></script>
 </head><body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <header class="top"><div class="wrap">
   <a class="brand" href="../index.html"><img src="../img/rotulo-128.webp" alt="" width="42" height="42"><span>#TQR Açaí</span></a>
   <nav class="nav" id="menuNav" aria-label="Menu"><a href="../index.html#sabores">Cardápio</a><a href="../index.html#como">Como funciona</a><a href="../sobre.html">Sobre</a><a href="index.html">Blog</a><a class="nav-extra" href="../pontos.html">Meus pontos</a><button type="button" class="nav-tema" data-tema-toggle aria-pressed="false"><span class="tema-lbl">Tema claro</span><span class="tema-sw" aria-hidden="true"><svg class="i-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg><svg class="i-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span></button></nav>
@@ -160,7 +161,7 @@ FOOT = """<footer><div class="wrap">
 <div>WhatsApp: <a href="{wa}" target="_blank" rel="noopener">(86) 99588-4770</a><br>Instagram: <a href="https://instagram.com/tqracai" target="_blank" rel="noopener">@tqracai</a></div>
 </div><div class="wrap" style="margin-top:16px;font-size:.8rem;gap:8px 18px;justify-content:flex-start"><a href="../politicas/termos.html">Termos de Uso</a><a href="../politicas/privacidade.html">Privacidade</a><a href="../politicas/cookies.html">Cookies</a><a href="../politicas/trocas-e-devolucoes.html">Trocas e devoluções</a></div><div class="wrap"><p class="dev-credit">Desenvolvido por <b>MD Solution</b></p></div></footer>
 <script src="../marca-site.js?v=1" defer></script>
-<script src="../blog/menu.js" defer></script>
+<script src="../blog/menu.js?v=2" defer></script>
 <script src="../prova-social.js" data-local="blog" defer></script>
 <script src="../popup-site.js?v={popup_v}" data-local="blog" defer></script>
 </body></html>""".format(wa=WA_MSG, popup_v=POPUP_V)
@@ -191,7 +192,7 @@ for a in ARTICLES:
               "author":{"@type":"Organization","name":"#TQR Açaí"},"publisher":{"@type":"Organization","name":"#TQR Açaí"}}
     rel = [x for x in ARTICLES if x is not a]
     page = head(a["title"] + " | Blog #TQR Açaí", a["desc"], a["slug"], a["img"], schema) + f"""
-<main class="narrow">
+<main class="narrow" id="conteudo">
   <div class="crumbs"><a href="../index.html">Início</a> › <a href="index.html">Blog</a> › {a['tag']}</div>
   <div class="a-head"><span class="eyebrow">{a['tag']}</span><h1>{a['title']}</h1>
   <div class="meta">Equipe #TQR Açaí · 8 de outubro de 2026 · {a['read']} de leitura</div></div>
@@ -215,7 +216,7 @@ idx = head("Blog #TQR Açaí | Dicas de açaí na garrafa em Teresina",
 <section class="b-hero"><div class="wrap"><span class="eyebrow">Blog #TQR</span>
 <h1>Dicas para aproveitar <span class="script gold">cada garrafa</span></h1>
 <p>Como conservar, quando tomar e como economizar no seu açaí de todo dia.</p></div></section>
-<main class="wrap"><div class="cards">{''.join(card(a) for a in ARTICLES)}</div></main>
+<main class="wrap" id="conteudo"><div class="cards">{''.join(card(a) for a in ARTICLES)}</div></main>
 """ + FOOT
 open(os.path.join(D, "index.html"), "w", encoding="utf-8").write(idx)
 print("Blog gerado:", len(ARTICLES), "artigos")

@@ -135,6 +135,7 @@ def main():
     loja = carregar_json(a.loja)
     loja.setdefault("prefixo_pedido", "PED")
     loja.setdefault("blog_nome", loja["nome"])
+    loja.setdefault("logo_mini", loja["logo"])  # versão pequena do logo (cabeçalho, ícone, avatar): pesa pouco
     tid = a.tema or loja["tema"]
     pasta = os.path.join(RAIZ, "temas", tid)
     if not os.path.isdir(pasta):
@@ -180,7 +181,7 @@ def main():
              "rodape_links": tema.get("rodape_links", ""), "classe_main": "", "local": "inicio",
              "titulo": tema["titulo"], "descricao": tema["descricao"], "og_titulo": tema["og_titulo"],
              "og_descricao": tema["og_descricao"], "url": loja["url"], "script_hash": script_hash,
-             "popup_v": versao("popup-site.js"), "popup_local": "inicio", "css_v": versao("site.css"), "js_v": versao("site.js"), "tema_v": versao("tema.js"), "marca_v": versao("marca-site.js")}
+             "popup_v": versao("popup-site.js"), "popup_local": "inicio", "css_v": versao("site.css"), "js_v": versao("site.js"), "tema_v": versao("tema.js"), "marca_v": versao("marca-site.js"), "efeitos_v": versao("efeitos.js"), "prova_v": versao("prova-social.js")}
     monta(tema["secoes"], comum, "index.html")
     for k, pg in paginas.items():
         pag = {**comum, "inicio": "index.html", "classe_main": "pagina", "local": k, "popup_local": "institucional", "script_hash": "",

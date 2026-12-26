@@ -12,7 +12,7 @@
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{max-width:100%;height:auto;display:block}
-@font-face{font-family:'Kaushan Script';src:url(fonts/Kaushan.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Kaushan Script';src:url(fonts/Kaushan-latin.woff2) format('woff2'),url(fonts/Kaushan.ttf) format('truetype');font-display:swap}
 a{color:inherit}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
 .script{font-family:'Kaushan Script',cursive;font-weight:400}
@@ -673,7 +673,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.slider .slides:focus
 @keyframes aOrbit{to{transform:rotate(360deg)}}
 .hero-visual .orbit b{position:absolute;left:calc(var(--s) * var(--r));top:-9px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--pu13),var(--pu14) 70%);box-shadow:0 0 14px 3px rgba(var(--pu23),.7),inset -2px -3px 4px rgba(0,0,0,.4)}
 .hero-visual .orbit b.gold{width:10px;height:10px;top:-5px;background:radial-gradient(circle,var(--go5),var(--gold) 65%,transparent);box-shadow:0 0 14px 4px rgba(var(--gold-rgb),.8)}
-.hero-free .shine2{position:absolute;inset:0;-webkit-mask:url(img/hero-solta-roxa.webp) center/100% 100% no-repeat;mask:url(img/hero-solta-roxa.webp) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 35%,rgba(var(--wh),.7) 48%,rgba(var(--go9),.5) 52%,transparent 65%);background-size:260% 100%;background-position:130% 0;mix-blend-mode:overlay;pointer-events:none;animation:aSweep 4.8s ease-in-out infinite}
+.hero-free .shine2{position:absolute;inset:0;-webkit-mask:url(img/hero-mask.webp) center/100% 100% no-repeat;mask:url(img/hero-mask.webp) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 35%,rgba(var(--wh),.7) 48%,rgba(var(--go9),.5) 52%,transparent 65%);background-size:260% 100%;background-position:130% 0;mix-blend-mode:overlay;pointer-events:none;animation:aSweep 4.8s ease-in-out infinite}
 @keyframes aSweep{0%,35%{background-position:130% 0}80%,100%{background-position:-60% 0}}
 @media (max-width:1100px){.hero-visual{--s:360px}}
 @media (max-width:760px){.hero-visual{--s:280px}.hero .fxl{--rise:900px}.hero .aur.a3,.hero-visual .wave.w3,.hero .dust:nth-of-type(n+13),.hero .sp:nth-of-type(n+6){display:none}}

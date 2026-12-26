@@ -138,7 +138,7 @@ def head(title, desc, canonical_rel, img, schema):
 <meta name="theme-color" content="#1a0624">
 <meta property="og:type" content="article"><meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}"><meta property="og:image" content="{img}">
-<link rel="icon" href="../img/rotulo.webp">
+<link rel="icon" href="../img/rotulo-128.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="blog.css?v=7">
@@ -146,7 +146,7 @@ def head(title, desc, canonical_rel, img, schema):
 <script src="../tema.js?v=1"></script>
 </head><body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="../index.html"><img src="../img/rotulo.webp" alt="" width="42" height="42"><span>#TQR Açaí</span></a>
+  <a class="brand" href="../index.html"><img src="../img/rotulo-128.webp" alt="" width="42" height="42"><span>#TQR Açaí</span></a>
   <nav class="nav" id="menuNav" aria-label="Menu"><a href="../index.html#sabores">Cardápio</a><a href="../index.html#como">Como funciona</a><a href="../sobre.html">Sobre</a><a href="index.html">Blog</a><a class="nav-extra" href="../pontos.html">Meus pontos</a><button type="button" class="nav-tema" data-tema-toggle aria-pressed="false"><span class="tema-lbl">Tema claro</span><span class="tema-sw" aria-hidden="true"><svg class="i-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg><svg class="i-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span></button></nav>
   <button type="button" class="tema-btn top" data-tema-toggle aria-pressed="false" aria-label="Mudar para o tema claro" title="Tema claro"><svg class="i-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg><svg class="i-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
   <a class="top-pts" href="../pontos.html" aria-label="Consultar meus pontos" title="Meus pontos"><svg class="i-star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.8 6.3 20l1.4-6.3L2.9 9.4l6.4-.7L12 2.8z"/></svg></a>
@@ -165,9 +165,22 @@ FOOT = """<footer><div class="wrap">
 <script src="../popup-site.js?v={popup_v}" data-local="blog" defer></script>
 </body></html>""".format(wa=WA_MSG, popup_v=POPUP_V)
 
+def dim(rel):
+    """width/height reais da imagem (o navegador reserva o espaço antes de baixar: sem pulo de layout)."""
+    import struct
+    b = open(os.path.join(D, rel), "rb").read(40)
+    assert b[:4] == b"RIFF" and b[8:12] == b"WEBP", "esperava WebP: " + rel
+    if b[12:16] == b"VP8X":
+        w = 1 + int.from_bytes(b[24:27], "little"); h = 1 + int.from_bytes(b[27:30], "little")
+    elif b[12:16] == b"VP8 ":
+        w, h = struct.unpack("<HH", b[26:30]); w &= 0x3FFF; h &= 0x3FFF
+    else:  # VP8L
+        v = int.from_bytes(b[21:25], "little"); w = (v & 0x3FFF) + 1; h = ((v >> 14) & 0x3FFF) + 1
+    return f'width="{w}" height="{h}"'
+
 def card(a):
     return f"""<a class="card" href="{a['slug']}.html">
-  <div class="thumb"><img src="{a['img']}" alt="{html.escape(a['img_alt'])}" loading="lazy"></div>
+  <div class="thumb"><img src="{a['img']}" alt="{html.escape(a['img_alt'])}" {dim(a['img'])} loading="lazy"></div>
   <div class="body"><span class="tag">{a['tag']} · {a['read']}</span><h2>{a['title']}</h2><p>{a['desc']}</p><span class="more">Ler artigo →</span></div>
 </a>"""
 
@@ -182,10 +195,10 @@ for a in ARTICLES:
   <div class="crumbs"><a href="../index.html">Início</a> › <a href="index.html">Blog</a> › {a['tag']}</div>
   <div class="a-head"><span class="eyebrow">{a['tag']}</span><h1>{a['title']}</h1>
   <div class="meta">Equipe #TQR Açaí · 8 de outubro de 2026 · {a['read']} de leitura</div></div>
-  <div class="a-cover"><img src="{a['img']}" alt="{html.escape(a['img_alt'])}"></div>
+  <div class="a-cover"><img src="{a['img']}" alt="{html.escape(a['img_alt'])}" {dim(a['img'])} fetchpriority="high"></div>
   <article class="content">{a['body']}</article>
   <div class="cta">
-    <img src="../img/rotulo.webp" alt="" width="110" height="110">
+    <img src="../img/rotulo.webp" alt="" width="110" height="110" loading="lazy">
     <div><h3>Bateu a vontade? <span class="gold">Tem #TQR no seu bairro.</span></h3>
     <p>300 ml por R$ 16,99 · Combo 3 por R$ 42 · 5 ou mais a R$ 14 cada com entrega grátis. Delivery em toda Teresina, das 8h às 2h.</p>
     <div class="btns"><a class="btn btn-gold" href="../pedido.html">Montar meu pedido</a></div></div>

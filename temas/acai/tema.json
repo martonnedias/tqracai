@@ -18,6 +18,7 @@
  "tipo_schema": "FoodEstablishment",
  "cozinha": "Açaí",
  "faixa_preco": "R$ 14–17",
+ "produto": {"nome": "Açaí tradicional 300 ml na garrafa", "descricao": "Açaí tradicional cremoso na garrafa de 300 ml, pronto para tomar: chega gelado e no ponto.", "preco": "16.99", "imagem": "img/hero-solta-roxa.webp"},
  "cores": {},
  "secoes": [
   "hero",

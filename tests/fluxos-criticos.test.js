@@ -116,7 +116,7 @@ const enviar = async page => { await page.evaluate(() => document.getElementById
   await qtd(t.page, 2); await aba2(t.page);
   await t.page.fill('#cupom', 'NAOEXISTE'); await t.page.waitForTimeout(900);
   let vis = await t.page.evaluate(() => { const m = document.getElementById('cupomMsg'); return { hidden: m.hidden, t: m.textContent }; });
-  ok(!vis.hidden && /inv[aá]lido/i.test(vis.t), 'cupom inválido: mostra "Cupom inválido ou expirado." (veio "' + vis.t + '")');
+  ok(!vis.hidden && /inv[aá]lido|n[aã]o [eé] v[aá]lido/i.test(vis.t), 'cupom inválido: mostra aviso de cupom inválido ou expirado (veio "' + vis.t + '")');
   ok(brl(await txt(t.page, '#sumTotal')) === 'R$ 33,98', 'cupom inválido: o total não muda (R$ 33,98)');
   await t.page.fill('#cupom', ''); await t.page.waitForTimeout(900);
   ok(await t.page.evaluate(() => document.getElementById('cupomMsg').hidden), 'cupom apagado: a mensagem some');

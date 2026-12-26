@@ -1,0 +1,29 @@
+# #TQR Açaí
+
+> Açaí tradicional na garrafa de 300 ml, pronto para tomar (chega gelado e no ponto), com delivery em Teresina - PI. Pedido pelo site, que abre a conversa no WhatsApp para confirmar valor, taxa e pagamento. Atendimento todos os dias, das 8h às 2h. Pagamento por Pix e cartão.
+
+Dados do negócio:
+- Nome: #TQR Açaí
+- Cidade: Teresina - PI (entrega em todos os bairros de Teresina; retirada combinada pelo WhatsApp)
+- Telefone / WhatsApp: (86) 99588-4770
+- Instagram: https://instagram.com/tqracai
+- CNPJ: 59.270.529/0001-78
+- Produto principal: açaí tradicional 300 ml, R$ 16,99 a unidade. Sabores: Tradicional, TQR Tropical (creme de maracujá e açaí) e TQR Tentação (Nutella, leite em pó e açaí). Preços e condições de combo podem mudar: confira sempre na página de pedido.
+- Endereço de loja física: não divulgado no site.
+
+## Páginas principais
+- [Início e cardápio](https://martonnedias.github.io/tqracai/): produto, sabores, como funciona e perguntas frequentes.
+- [Sobre o #TQR](https://martonnedias.github.io/tqracai/sobre.html): história, ingredientes e tabela nutricional do açaí tradicional.
+- [Programa de pontos](https://martonnedias.github.io/tqracai/pontos.html): cada pedido pago vira pontos, trocados por garrafa grátis.
+- [Revenda](https://martonnedias.github.io/tqracai/revenda.html): para lanchonetes, academias e conveniências.
+
+## Blog
+- [Como tomar e guardar o seu açaí na garrafa](https://martonnedias.github.io/tqracai/blog/como-tomar-e-guardar-acai-na-garrafa.html)
+- [Açaí no pós-treino: o que uma garrafa de 300 ml entrega](https://martonnedias.github.io/tqracai/blog/acai-no-pos-treino.html)
+- [Calor de Teresina: 5 momentos para ter açaí gelado no freezer](https://martonnedias.github.io/tqracai/blog/acai-para-o-calor-de-teresina.html)
+
+## Políticas
+- [Termos de Uso e Condições de Venda](https://martonnedias.github.io/tqracai/politicas/termos.html)
+- [Privacidade](https://martonnedias.github.io/tqracai/politicas/privacidade.html)
+- [Cookies](https://martonnedias.github.io/tqracai/politicas/cookies.html)
+- [Trocas e devoluções](https://martonnedias.github.io/tqracai/politicas/trocas-e-devolucoes.html)

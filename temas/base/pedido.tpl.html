@@ -7,14 +7,25 @@
 <title>{{tema.pedido_titulo}}</title>
 <meta name="description" content="{{tema.pedido_descricao}}">
 <meta name="theme-color" content="{{tema.cor_tema}}">
+<!-- Página de compra (formulário e sacola): fica fora do Google. Quem busca chega pela página inicial. -->
+<meta name="robots" content="noindex, follow">
 <link rel="canonical" href="{{loja.url}}pedido.html">
+<link rel="alternate" hreflang="pt-BR" href="{{loja.url}}pedido.html">
+<link rel="alternate" hreflang="x-default" href="{{loja.url}}pedido.html">
 <meta property="og:url" content="{{loja.url}}pedido.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{tema.pedido_og_titulo}}">
 <meta property="og:description" content="{{tema.pedido_og_descricao}}">
 <meta property="og:image" content="{{loja.url}}img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{loja.nome}}">
+<meta property="og:site_name" content="{{loja.nome}}">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{tema.pedido_og_titulo}}">
+<meta name="twitter:description" content="{{tema.pedido_og_descricao}}">
+<meta name="twitter:image" content="{{loja.url}}img/og-image.jpg">
 <link rel="icon" href="{{loja.logo_mini}}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

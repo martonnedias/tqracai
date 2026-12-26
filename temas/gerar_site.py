@@ -8,7 +8,7 @@ Uso:  python3 temas/gerar_site.py                  (usa loja.json da raiz; o tem
 Um tema é a pasta temas/<id>/ com tema.json e blocos/<secao>.html. Seção que o tema não traz vem de temas/_comum/blocos/.
 Nos blocos e no esqueleto (temas/base/index.tpl.html), {{loja.x}} e {{tema.x}} viram os valores dos dois JSON.
 """
-import argparse, base64, colorsys, hashlib, json, os, re, sys
+import argparse, base64, colorsys, hashlib, html, json, os, re, sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VAR = re.compile(r"\{\{([a-z0-9_]+(?:\.[a-z0-9_]+)?)\}\}")
@@ -117,13 +117,53 @@ def css_cores(c):
     return ":root{" + ";".join(f"{k}:{x}" for k, x in v.items()) + "}\n"
 
 
-def schema(loja, tema):
-    d = {"@context": "https://schema.org", "@type": tema.get("tipo_schema", "FoodEstablishment"), "name": loja["nome"],
-         "servesCuisine": tema["cozinha"], "telephone": loja["telefone_e164"], "priceRange": tema["faixa_preco"],
-         "address": {"@type": "PostalAddress", "addressLocality": loja["cidade"], "addressRegion": loja["uf"], "addressCountry": "BR"},
-         "areaServed": loja["cidade"], "openingHours": loja["horario_schema"], "paymentAccepted": loja["pagamentos"],
-         "taxID": loja["cnpj"], "sameAs": [loja["instagram_url"]], "image": loja["url"] + "img/og-image.jpg"}
-    return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+def limpa(t):
+    """Tira tags e entidades de um trecho de HTML (para o texto das perguntas do FAQ nos dados estruturados)."""
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", t))).strip()
+
+
+def json_seguro(d):
+    """JSON para dentro de <script type=application/ld+json>: sem '</' (não fecha a tag por engano)."""
+    return json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
+def schema(loja, tema, pag, corpo, r):
+    """Dados estruturados (JSON-LD) da página: negócio local, site, página, trilha de navegação e, quando existirem
+    na página, produto e perguntas frequentes. Só entram fatos que já estão em loja.json / tema.json / no próprio HTML."""
+    base = loja["url"]
+    neg = {"@type": tema.get("tipo_schema", "FoodEstablishment"), "@id": base + "#negocio", "name": loja["nome"], "url": base,
+           "description": r(tema["descricao"]), "servesCuisine": tema["cozinha"], "telephone": loja["telefone_e164"],
+           "priceRange": tema["faixa_preco"],
+           "address": {"@type": "PostalAddress", "addressLocality": loja["cidade"], "addressRegion": loja["uf"], "addressCountry": "BR"},
+           "areaServed": {"@type": "City", "name": loja["cidade"]}, "openingHours": loja["horario_schema"],
+           "paymentAccepted": loja["pagamentos"], "currenciesAccepted": "BRL", "taxID": loja["cnpj"],
+           "sameAs": [loja["instagram_url"]], "image": base + "img/og-image.jpg", "logo": base + loja["logo"]}
+    grafo = [neg]
+    home = pag["arquivo"] == "index.html"
+    if home:
+        grafo.append({"@type": "WebSite", "@id": base + "#site", "url": base, "name": loja["nome"], "inLanguage": "pt-BR",
+                      "publisher": {"@id": base + "#negocio"}})
+    tipo = "AboutPage" if pag["arquivo"] == "sobre.html" else "WebPage"
+    web = {"@type": tipo, "@id": pag["url"] + "#pagina", "url": pag["url"], "name": r(pag["titulo"]), "description": r(pag["descricao"]),
+           "inLanguage": "pt-BR", "isPartOf": {"@id": base + "#site"}, "about": {"@id": base + "#negocio"}}
+    if not home:
+        web["breadcrumb"] = {"@id": pag["url"] + "#trilha"}
+    grafo.append(web)
+    if not home:
+        grafo.append({"@type": "BreadcrumbList", "@id": pag["url"] + "#trilha", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Início", "item": base},
+            {"@type": "ListItem", "position": 2, "name": r(pag["titulo"]).split(" | ")[0], "item": pag["url"]}]})
+    prod = tema.get("produto")
+    if home and prod:
+        grafo.append({"@type": "Product", "@id": base + "#produto", "name": prod["nome"], "description": prod["descricao"],
+                      "image": base + prod["imagem"], "brand": {"@type": "Brand", "name": loja["nome"]},
+                      "offers": {"@type": "Offer", "price": prod["preco"], "priceCurrency": "BRL", "url": base + "pedido.html",
+                                 "availability": "https://schema.org/InStock", "seller": {"@id": base + "#negocio"}}})
+    perguntas = re.findall(r"<details><summary>(.*?)</summary><p>(.*?)</p></details>", corpo, flags=re.S)
+    if perguntas:
+        grafo.append({"@type": "FAQPage", "@id": pag["url"] + "#perguntas", "inLanguage": "pt-BR", "mainEntity": [
+            {"@type": "Question", "name": limpa(q), "acceptedAnswer": {"@type": "Answer", "text": limpa(x)}} for q, x in perguntas]})
+    return json_seguro({"@context": "https://schema.org", "@graph": grafo})
 
 
 def main():
@@ -161,7 +201,10 @@ def main():
             corpo = re.sub(r"<h2(\b[^>]*)>(.*?)</h2>", r'<h1\1>\2</h1>', corpo, count=1, flags=re.S)
             partes = [corpo]
         modelo = ler(os.path.join(RAIZ, "temas", "base", "index.tpl.html"))
-        html = modelo.replace("{{secoes}}", "\n".join(partes)).replace("{{schema}}", schema(loja, tema))
+        corpo_html = "\n".join(partes)
+        pag = {**pag, "arquivo": arquivo}
+        ldjson = schema(loja, tema, pag, corpo_html, lambda t: resolve(t, {**ctx, "pag": pag}, f"schema de {arquivo}"))
+        html = modelo.replace("{{secoes}}", corpo_html).replace("{{schema}}", ldjson)
         html = com_csp(resolve(html, {**ctx, "pag": pag}, f"esqueleto de {arquivo}"))
         sobra = re.findall(r"\{\{[^}]*\}\}", html)
         if sobra:

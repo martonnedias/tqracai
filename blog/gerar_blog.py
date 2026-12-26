@@ -1,11 +1,31 @@
 # Gera as páginas do blog da TQR Açaí. Rode: python gerar_blog.py
-import json, os, html, hashlib
+import json, os, html, hashlib, re
 D = os.path.dirname(os.path.abspath(__file__))
 WA = "https://wa.me/5586995884770?text="
 from urllib.parse import quote
 POPUP_V = hashlib.md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "popup-site.js"), "rb").read()).hexdigest()[:8]
 WA_MSG = WA + quote("Olá, TQR Açaí! 💜 Vim pelo blog e tenho uma dúvida.")
 WA_ICON = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.5a9.4 9.4 0 0 1-4.8-1.31l-.34-.2-3.57.94.95-3.48-.22-.36a9.43 9.43 0 0 1-1.45-5.03c0-5.2 4.24-9.44 9.45-9.44 2.52 0 4.89.99 6.67 2.77a9.37 9.37 0 0 1 2.76 6.68c0 5.2-4.24 9.43-9.44 9.43zm8.04-17.47A11.3 11.3 0 0 0 12.05.7C5.79.7.69 5.8.69 12.06c0 2 .52 3.96 1.52 5.68L.6 23.6l6-1.57a11.33 11.33 0 0 0 5.43 1.38c6.26 0 11.36-5.1 11.36-11.36 0-3.03-1.18-5.89-3.32-8.03z"/></svg>'
+
+BASE = json.load(open(os.path.join(D, "..", "loja.json"), encoding="utf-8"))["url"]
+OG_IMG = BASE + "img/og-image.jpg"
+
+
+def ld(d):
+    """JSON-LD seguro para dentro de <script> (sem '</')."""
+    return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
+
+
+def faq_do_texto(body):
+    """Se o artigo tem 'Perguntas rápidas' (h3 + p), monta o FAQPage com as mesmas perguntas visíveis na página."""
+    if "Perguntas rápidas" not in body:
+        return None
+    qa = re.findall(r"<h3>(.*?)</h3>\s*<p>(.*?)</p>", body.split("Perguntas rápidas", 1)[1], flags=re.S)
+    if not qa:
+        return None
+    limpa = lambda t: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", t))).strip()
+    return {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": limpa(q), "acceptedAnswer": {"@type": "Answer", "text": limpa(a)}} for q, a in qa]}
+
 
 ARTICLES = [
 {
@@ -118,20 +138,27 @@ ARTICLES = [
 },
 ]
 
-def head(title, desc, canonical_rel, img, schema):
+def head(title, desc, canonical_rel, img, schema, tipo="article"):
+    url = BASE + "blog/" + canonical_rel
+    imgabs = BASE + img.replace("../", "")
     return f"""<!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 <meta name="theme-color" content="#1a0624">
-<meta property="og:type" content="article"><meta property="og:title" content="{html.escape(title)}">
-<meta property="og:description" content="{html.escape(desc)}"><meta property="og:image" content="{img}">
+<link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="pt-BR" href="{url}"><link rel="alternate" hreflang="x-default" href="{url}">
+<meta property="og:type" content="{tipo}"><meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{html.escape(desc)}"><meta property="og:image" content="{imgabs}">
+<meta property="og:url" content="{url}"><meta property="og:site_name" content="#TQR Açaí"><meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{html.escape(title)}">
+<meta name="twitter:description" content="{html.escape(desc)}"><meta name="twitter:image" content="{imgabs}">
 <link rel="icon" href="../img/rotulo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="blog.css?v=6">
-<script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
+<script type="application/ld+json">{ld(schema)}</script>
 <script src="../tema.js?v=1"></script>
 </head><body>
 <header class="top"><div class="wrap">
@@ -160,13 +187,29 @@ def card(a):
   <div class="body"><span class="tag">{a['tag']} · {a['read']}</span><h2>{a['title']}</h2><p>{a['desc']}</p><span class="more">Ler artigo →</span></div>
 </a>"""
 
+def titulo_pag(t):
+    """Título da aba/Google: até ~70 caracteres. Se o sufixo completo não couber, usa um menor (ou nenhum)."""
+    for suf in (" | Blog #TQR Açaí", " | #TQR Açaí", ""):
+        if len(t + suf) <= 70:
+            return t + suf
+    return t
+
+
 DATE = "2026-10-08"
+NEG = {"@type": "Organization", "@id": BASE + "#negocio", "name": "#TQR Açaí", "url": BASE, "logo": BASE + "img/rotulo.webp"}
 for a in ARTICLES:
-    schema = {"@context":"https://schema.org","@type":"BlogPosting","headline":a["title"],"description":a["desc"],
-              "datePublished":DATE,"dateModified":DATE,"inLanguage":"pt-BR","image":a["img"],
-              "author":{"@type":"Organization","name":"#TQR Açaí"},"publisher":{"@type":"Organization","name":"#TQR Açaí"}}
+    url_a = BASE + "blog/" + a["slug"] + ".html"
+    post = {"@type": "BlogPosting", "@id": url_a + "#artigo", "mainEntityOfPage": url_a, "url": url_a, "headline": a["title"],
+            "description": a["desc"], "datePublished": DATE, "dateModified": DATE, "inLanguage": "pt-BR",
+            "image": BASE + a["img"].replace("../", ""), "author": NEG, "publisher": NEG}
+    trilha = {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Início", "item": BASE},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": BASE + "blog/"},
+        {"@type": "ListItem", "position": 3, "name": a["title"], "item": url_a}]}
+    grafo = [post, trilha] + ([faq_do_texto(a["body"])] if faq_do_texto(a["body"]) else [])
+    schema = {"@context": "https://schema.org", "@graph": grafo}
     rel = [x for x in ARTICLES if x is not a]
-    page = head(a["title"] + " | Blog #TQR Açaí", a["desc"], a["slug"], a["img"], schema) + f"""
+    page = head(titulo_pag(a["title"]), a["desc"], a["slug"] + ".html", a["img"], schema) + f"""
 <main class="narrow">
   <div class="crumbs"><a href="../index.html">Início</a> › <a href="index.html">Blog</a> › {a['tag']}</div>
   <div class="a-head"><span class="eyebrow">{a['tag']}</span><h1>{a['title']}</h1>
@@ -184,10 +227,13 @@ for a in ARTICLES:
 """ + FOOT
     open(os.path.join(D, a["slug"] + ".html"), "w", encoding="utf-8").write(page)
 
-schema = {"@context":"https://schema.org","@type":"Blog","name":"Blog #TQR Açaí","inLanguage":"pt-BR",
-          "blogPost":[{"@type":"BlogPosting","headline":a["title"],"url":a["slug"]+".html","datePublished":DATE} for a in ARTICLES]}
+schema = {"@context": "https://schema.org", "@graph": [
+    {"@type": "Blog", "@id": BASE + "blog/#blog", "url": BASE + "blog/", "name": "Blog #TQR Açaí", "inLanguage": "pt-BR", "publisher": NEG,
+     "blogPost": [{"@type": "BlogPosting", "headline": a["title"], "url": BASE + "blog/" + a["slug"] + ".html", "datePublished": DATE} for a in ARTICLES]},
+    {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": BASE},
+                                                     {"@type": "ListItem", "position": 2, "name": "Blog", "item": BASE + "blog/"}]}]}
 idx = head("Blog #TQR Açaí | Dicas de açaí na garrafa em Teresina",
-           "Dicas para tomar, guardar e aproveitar o açaí na garrafa #TQR Açaí, direto de Teresina.", "", "../img/og-image.jpg", schema) + f"""
+           "Dicas para tomar, guardar e aproveitar o açaí na garrafa #TQR Açaí, direto de Teresina.", "", "../img/og-image.jpg", schema, "website") + f"""
 <section class="b-hero"><div class="wrap"><span class="eyebrow">Blog #TQR</span>
 <h1>Dicas para aproveitar <span class="script gold">cada garrafa</span></h1>
 <p>Como conservar, quando tomar e como economizar no seu açaí de todo dia.</p></div></section>

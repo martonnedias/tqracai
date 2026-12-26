@@ -8,13 +8,22 @@
 <meta name="theme-color" content="{{tema.cor_tema}}">
 <!-- Ao trocar para o domínio próprio, atualize BASE nestas 4 linhas e no sitemap.xml/robots.txt -->
 <link rel="canonical" href="{{pag.url}}">
+<link rel="alternate" hreflang="pt-BR" href="{{pag.url}}">
+<link rel="alternate" hreflang="x-default" href="{{pag.url}}">
 <meta property="og:url" content="{{pag.url}}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{pag.og_titulo}}">
 <meta property="og:description" content="{{pag.og_descricao}}">
 <meta property="og:image" content="{{loja.url}}img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{loja.nome}}">
+<meta property="og:site_name" content="{{loja.nome}}">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{pag.og_titulo}}">
+<meta name="twitter:description" content="{{pag.og_descricao}}">
+<meta name="twitter:image" content="{{loja.url}}img/og-image.jpg">
 <link rel="icon" href="{{loja.logo}}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

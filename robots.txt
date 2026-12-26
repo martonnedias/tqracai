@@ -1,7 +1,11 @@
 # Atenção: o robots.txt só vale na raiz do domínio. No GitHub Pages de projeto (/tqracai/) os buscadores
 # ignoram este arquivo; ele passa a funcionar com o domínio próprio. O painel já tem noindex.
+# Buscadores e rastreadores de IA (Google, Bing, ChatGPT, Claude, Perplexity...) podem ler o site: nada foi bloqueado de propósito.
+# A página de pedido fica fora do Google por meta noindex (não por aqui), para o robô poder ler essa instrução.
 User-agent: *
 Disallow: /admin/
 Disallow: /tqracai/admin/
+Disallow: /mestre/
+Disallow: /tqracai/mestre/
 
 Sitemap: https://martonnedias.github.io/tqracai/sitemap.xml

@@ -1,5 +1,5 @@
 # Gera as páginas de políticas da TQR Açaí. Edite os DADOS abaixo e rode: python gerar_politicas.py
-import os, html, hashlib
+import os, html, hashlib, json
 D = os.path.dirname(os.path.abspath(__file__))
 
 # ====== PREENCHA COM OS DADOS DO NEGÓCIO ======
@@ -221,7 +221,15 @@ TITLES = {s: t for s, t, _, _ in PAGES}
 
 POPUP_V = hashlib.md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "popup-site.js"), "rb").read()).hexdigest()[:8]
 
+BASE = json.load(open(os.path.join(D, "..", "loja.json"), encoding="utf-8"))["url"]
+
+
 def page(slug, title, desc, body):
+    url = f"{BASE}politicas/{slug}.html"
+    trilha = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Início", "item": BASE},
+        {"@type": "ListItem", "position": 2, "name": title, "item": url}]}
+    ldjson = json.dumps(trilha, ensure_ascii=False).replace("</", "<\\/")
     links = "".join(f'<a href="{s}.html"{" class=on" if s==slug else ""}>{t}</a>' for s, t in TITLES.items())
     return f"""<!doctype html>
 <html lang="pt-BR"><head>
@@ -229,7 +237,14 @@ def page(slug, title, desc, body):
 <title>{html.escape(title)} | #TQR Açaí</title>
 <meta name="description" content="{html.escape(desc)}">
 <meta name="robots" content="index, follow">
+<link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="pt-BR" href="{url}"><link rel="alternate" hreflang="x-default" href="{url}">
+<meta property="og:type" content="website"><meta property="og:title" content="{html.escape(title)} | #TQR Açaí">
+<meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}img/og-image.jpg"><meta property="og:site_name" content="#TQR Açaí"><meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1a0624">
+<script type="application/ld+json">{ldjson}</script>
 <link rel="icon" href="../img/rotulo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">

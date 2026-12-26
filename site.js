@@ -530,7 +530,7 @@ window.TQR_DEV=(function(){
     }
     function update(){
       var q=CARRINHO?unidades():Math.max(QMIN,Math.min(QMAX,parseInt(qty.value,10)||QMIN));
-      if(!CARRINHO&&!SAB&&MAIN){var lm=limite(null,null);if(isFinite(lm)&&lm>0&&q>lm){q=lm;avisoEstq('Só temos '+pocas(lm)+' prontas.');}}
+      if(!CARRINHO&&!SAB&&MAIN){var lm=limite(MAIN.id,null);if(isFinite(lm)&&lm>0&&q>lm){q=lm;avisoEstq('Só temos '+pocas(lm)+' prontas.');}}
       if(!CARRINHO)qty.value=q;
       var c=CARRINHO?calcCarrinho():calc(q), ent=tipo()==='entrega';
       if(CARRINHO)renderLinhas();else{flSync();montSync();renderSabores();semEstoque();}
@@ -597,11 +597,12 @@ window.TQR_DEV=(function(){
     function trkTick(){
       if(!TRK.code||TRK.fim)return;
       rpc('acompanhar_pedido',{p_codigo:TRK.code,p_whatsapp:TRK.zap},8000).then(function(r){
-        if(!r||!r.encontrado){var m=document.getElementById('trkMsg');if(m&&!TRK.ok){m.hidden=false;m.textContent='Não encontramos esse pedido para esse WhatsApp. Confira se o número é o mesmo usado no pedido.';}return;}
+        if(!r||!r.encontrado){var m=document.getElementById('trkMsg');if(m&&!TRK.ok){m.hidden=false;m.textContent='Não encontramos esse pedido para esse WhatsApp. Confira se o número é o mesmo usado no pedido.';if(TRK.reask)TRK.reask();}return;}
         TRK.ok=true; trkRender(r); trkSchedule();
         if(TRK.fim)try{localStorage.setItem('tqr_last',JSON.stringify({c:TRK.code,w:TRK.zap,t:Date.now(),f:1}));}catch(e){}
       }).catch(function(e){
         var lim=e&&e.body&&e.body.message==='muitas_tentativas';
+        if(lim&&!TRK.ok&&TRK.reask)TRK.reask();
         var m=document.getElementById('trkMsg'); if(m){m.hidden=false;m.textContent=lim?'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.':'Sem conexão no momento. Vamos tentar de novo em instantes…';}
         trkSchedule();
       });
@@ -651,10 +652,13 @@ window.TQR_DEV=(function(){
       f.hidden=true; conf.hidden=false; document.title=br('Acompanhar pedido | #TQR Açaí');
       ['.p-head','.p-steps'].forEach(function(s){var e=document.querySelector(s);if(e)e.hidden=true;});
       var cb=document.getElementById('cartBar'); if(cb)cb.hidden=true;
-      if(last&&last.c===code&&last.w){setTimeout(function(){trkStart(code,last.w);},0);return;}  // adiado: SB (banco) é definido mais abaixo neste arquivo
-      var ask=document.getElementById('trkAsk'); ask.hidden=false; document.getElementById('trkList').hidden=true;
+      var ask=document.getElementById('trkAsk');
       ask.addEventListener('submit',function(e){e.preventDefault();var w=document.getElementById('trkZap').value.replace(/\D/g,''); if(w.length<10){var mm=document.getElementById('trkMsg');mm.hidden=false;mm.textContent='Informe o DDD e o número.';return;}
         ask.hidden=true; trkStart(code,w);});
+      // número errado: o campo volta para a pessoa corrigir sem recarregar a página
+      TRK.reask=function(){ask.hidden=false;document.getElementById('trkList').hidden=true;};
+      if(last&&last.c===code&&last.w){setTimeout(function(){trkStart(code,last.w);},0);return;}  // adiado: SB (banco) é definido mais abaixo neste arquivo
+      ask.hidden=false; document.getElementById('trkList').hidden=true;
     })();
     window.TQR_registraAparelho=function(code,zap){
       rpc('registrar_aparelho',{p_codigo:code,p_whatsapp:zap},8000).then(function(r){
@@ -697,7 +701,8 @@ window.TQR_DEV=(function(){
     }
     f.querySelectorAll('.qbtn').forEach(function(b){b.addEventListener('click',function(){qty.value=(parseInt(qty.value,10)||1)+(+b.dataset.step);update();});});
     f.querySelectorAll('.qchips button').forEach(function(b){b.addEventListener('click',function(){qty.value=b.dataset.set;update();});});
-    qty.addEventListener('input',update); f.querySelectorAll('input[name=tipo]').forEach(function(r){r.addEventListener('change',update);});
+    // campo vazio (a pessoa apagou para digitar outro número): só recalcula ao sair do campo, senão o 1 forçado vira "18" ao digitar 8
+    qty.addEventListener('input',function(){if(qty.value!=='')update();}); qty.addEventListener('blur',update); f.querySelectorAll('input[name=tipo]').forEach(function(r){r.addEventListener('change',update);});
     f.addEventListener('change',function(e){var n=e.target&&e.target.name;if(n==='pag'||e.target.id==='bairroSel')update();});
     f.elements.cupom.addEventListener('input',function(){clearTimeout(simTmr);document.getElementById('cupomMsg').hidden=true;agendarSim();});
     var mcp=/[?&]cupom=([A-Za-z0-9_-]{3,20})/.exec(location.search);if(mcp){f.elements.cupom.value=mcp[1].toUpperCase();agendarSim();}

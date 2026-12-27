@@ -1,6 +1,20 @@
 # Gera as páginas de políticas da TQR Açaí. Edite os DADOS abaixo e rode: python gerar_politicas.py
-import os, html, hashlib
+import os, html, hashlib, json, re
 D = os.path.dirname(os.path.abspath(__file__))
+
+# Preços: vêm do painel (precos-site.js preenche os data-v). Aqui só a RESERVA, que sai de temas/<tema>/tema.json (um lugar só).
+import sys
+sys.path.insert(0, os.path.join(D, "..", "temas"))
+import precos
+_LOJA = json.load(open(os.path.join(D, "..", "loja.json"), encoding="utf-8"))
+_TEMA = json.load(open(os.path.join(D, "..", "temas", _LOJA["tema"], "tema.json"), encoding="utf-8"))
+P = precos.montar(_TEMA.get("precos"))
+PRECOS_V = hashlib.md5(open(os.path.join(D, "..", "precos-site.js"), "rb").read()).hexdigest()[:8]
+
+
+def pv(texto):
+    """Troca [[p.chave]] pelo preço de reserva formatado. Falta de chave = erro (nada de preço esquecido à mão)."""
+    return re.sub(r"\[\[p\.([a-z0-9_]+)\]\]", lambda m: P[m.group(1)], texto)
 
 # ====== PREENCHA COM OS DADOS DO NEGÓCIO ======
 DADOS = {
@@ -145,9 +159,9 @@ PAGES = [
 <h2>4. Preços e promoções</h2>
 <table>
 <tr><th>Opção</th><th>Preço</th></tr>
-<tr><td>1 garrafa</td><td>R$ 16,99</td></tr>
-<tr><td>Combo 3 garrafas</td><td>R$ 42,00</td></tr>
-<tr><td>5 garrafas ou mais</td><td>R$ 14,00 cada, com entrega grátis</td></tr>
+<tr><td>1 garrafa</td><td><span data-v="un" data-fmt="c">[[p.un_c]]</span></td></tr>
+<tr><td>Combo <span data-v="combo-q">[[p.combo_q]]</span> garrafas</td><td><span data-v="combo-total" data-fmt="c">[[p.combo_c]]</span></td></tr>
+<tr><td><span data-v="faixa-min">[[p.faixa_min]]</span> garrafas ou mais</td><td><span data-v="faixa-un" data-fmt="c">[[p.faixa_c]]</span> cada, com entrega grátis</td></tr>
 </table>
 <p>Os preços podem mudar sem aviso prévio, mas o valor confirmado no WhatsApp no momento do pedido será respeitado. Promoções têm as condições e a validade informadas na divulgação e não são cumulativas, salvo aviso em contrário. Em caso de erro evidente de preço no site, informaremos você antes de concluir o pedido.</p>
 
@@ -221,19 +235,43 @@ TITLES = {s: t for s, t, _, _ in PAGES}
 
 POPUP_V = hashlib.md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "popup-site.js"), "rb").read()).hexdigest()[:8]
 
+# Política de segurança do navegador (CSP) como <meta> (o GitHub Pages não deixa configurar cabeçalhos). Estas páginas não têm script inline.
+# Mantenha igual à de temas/gerar_site.py; se a loja mudar de projeto Supabase, troque a URL.
+CSP_META = ("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self' https://challenges.cloudflare.com "
+            "https://www.googletagmanager.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://elaczoriyaejkixkubxn.supabase.co "
+            "https://challenges.cloudflare.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com "
+            "https://*.facebook.com https://connect.facebook.net https://feeds.behold.so; frame-src https://challenges.cloudflare.com; "
+            "object-src 'none'; base-uri 'self'; form-action 'self'\">"
+            "<meta name=\"referrer\" content=\"strict-origin-when-cross-origin\">")
+BASE = json.load(open(os.path.join(D, "..", "loja.json"), encoding="utf-8"))["url"]
+
+
 def page(slug, title, desc, body):
+    url = f"{BASE}politicas/{slug}.html"
+    trilha = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Início", "item": BASE},
+        {"@type": "ListItem", "position": 2, "name": title, "item": url}]}
+    ldjson = json.dumps(trilha, ensure_ascii=False).replace("</", "<\\/")
     links = "".join(f'<a href="{s}.html"{" class=on" if s==slug else ""}>{t}</a>' for s, t in TITLES.items())
     return f"""<!doctype html>
 <html lang="pt-BR"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">{CSP_META}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} | #TQR Açaí</title>
 <meta name="description" content="{html.escape(desc)}">
 <meta name="robots" content="index, follow">
+<link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="pt-BR" href="{url}"><link rel="alternate" hreflang="x-default" href="{url}">
+<meta property="og:type" content="website"><meta property="og:title" content="{html.escape(title)} | #TQR Açaí">
+<meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}img/og-image.jpg"><meta property="og:site_name" content="#TQR Açaí"><meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1a0624">
-<link rel="icon" href="../img/rotulo.webp">
+<script type="application/ld+json">{ldjson}</script>
+<link rel="icon" href="../img/rotulo-128.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../blog/blog.css?v=6">
+<link rel="stylesheet" href="../blog/blog.css?v=7">
 <style>
 .pol-nav{{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}}
 .pol-nav a{{font-size:.82rem;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px}}
@@ -243,15 +281,16 @@ mark.fill{{background:#f3cf7f;color:#2a0838;padding:0 4px;border-radius:4px;font
 </style>
 <script src="../tema.js?v=1"></script>
 </head><body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <header class="top"><div class="wrap">
-  <a class="brand" href="../index.html"><img src="../img/rotulo.webp" alt="" width="42" height="42"><span>#TQR Açaí</span></a>
+  <a class="brand" href="../index.html"><img src="../img/rotulo-128.webp" alt="" width="42" height="42"><span>#TQR Açaí</span></a>
   <nav class="nav" id="menuNav" aria-label="Menu"><a href="../index.html#sabores">Cardápio</a><a href="../index.html#como">Como funciona</a><a href="../sobre.html">Sobre</a><a href="../blog/index.html">Blog</a><a class="nav-extra" href="../pontos.html">Meus pontos</a><button type="button" class="nav-tema" data-tema-toggle aria-pressed="false"><span class="tema-lbl">Tema claro</span><span class="tema-sw" aria-hidden="true"><svg class="i-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg><svg class="i-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span></button></nav>
   <button type="button" class="tema-btn top" data-tema-toggle aria-pressed="false" aria-label="Mudar para o tema claro" title="Tema claro"><svg class="i-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg><svg class="i-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
   <a class="top-pts" href="../pontos.html" aria-label="Consultar meus pontos" title="Meus pontos"><svg class="i-star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.8 6.3 20l1.4-6.3L2.9 9.4l6.4-.7L12 2.8z"/></svg></a>
   <a class="btn btn-gold" href="../pedido.html">Fazer pedido</a>
   <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuNav" aria-label="Abrir menu"><span></span><span></span><span></span></button>
 </div></header>
-<main class="narrow">
+<main class="narrow" id="conteudo">
   <div class="crumbs"><a href="../index.html">Início</a> › Políticas</div>
   <nav class="pol-nav" aria-label="Políticas">{links}</nav>
   <div class="a-head"><h1>{title}</h1><div class="meta">Última atualização: {DADOS['atualizado']}</div></div>
@@ -260,15 +299,16 @@ mark.fill{{background:#f3cf7f;color:#2a0838;padding:0 4px;border-radius:4px;font
 <footer><div class="wrap">
 <div><strong style="color:#fff">{v('nome')}</strong> · {v('razao')} · {v('doc')}<br>{v('endereco')}</div>
 <div>WhatsApp: <a href="{WA}" target="_blank" rel="noopener">{v('whatsapp')}</a> · {v('email')}<br>{" · ".join(f'<a href="{s}.html">{t}</a>' for s, t in TITLES.items())}</div>
-</div></footer>
+</div><div class="wrap"><p class="dev-credit">Desenvolvido por <b>MD Solution</b></p></div></footer>
 <script src="../marca-site.js?v=1" defer></script>
-<script src="../blog/menu.js" defer></script>
+<script src="../blog/menu.js?v=2" defer></script>
 <script src="../prova-social.js" data-local="politicas" defer></script>
+<script src="../precos-site.js?v={PRECOS_V}" defer></script>
 <script src="../popup-site.js?v={POPUP_V}" data-local="politicas" defer></script>
 </body></html>"""
 
 for slug, title, desc, body in PAGES:
-    open(os.path.join(D, slug + ".html"), "w", encoding="utf-8").write(page(slug, title, desc, body()))
+    open(os.path.join(D, slug + ".html"), "w", encoding="utf-8").write(pv(page(slug, title, desc, body())))
 print("Políticas geradas:", ", ".join(s + ".html" for s, *_ in PAGES))
 faltando = [k for k, x in DADOS.items() if x.startswith("[PREENCHER")]
 if faltando: print("ATENÇÃO: ainda falta preencher:", ", ".join(faltando))

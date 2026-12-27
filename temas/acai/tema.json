@@ -1,5 +1,6 @@
 {
  "id": "acai",
+ "precos": {"un": 16.99, "combo_q": 3, "combo": 45, "faixa_min": 5, "faixa": 14},
  "nome": "Açaí e sorvetes",
  "segmento": "Açaí, sorvete, bebidas geladas",
  "descricao_painel": "Tema de referência da loja de açaí (textos do #TQR). Pedido por garrafa, com combos e pontos.",
@@ -7,17 +8,18 @@
  "unidade": "garrafa",
  "unidades": "garrafas",
  "titulo": "{{loja.nome}} | Açaí na garrafa em {{loja.cidade}} · Peça pelo site",
- "descricao": "Açaí tradicional cremoso na garrafa de 300 ml por R$ 16,99. Combo 3 por R$ 45. Delivery em toda {{loja.cidade}} {{loja.horario}}. Faça seu pedido pelo site.",
+ "descricao": "Açaí tradicional cremoso na garrafa de 300 ml por {{p.un}}. Combo {{p.combo_q}} por {{p.combo}}. Delivery em toda {{loja.cidade}} {{loja.horario}}. Faça seu pedido pelo site.",
  "cor_tema": "#1a0624",
  "og_titulo": "{{loja.nome}} · Açaí cremoso pronto na garrafa",
- "og_descricao": "300 ml por R$ 16,99 · Combo 3 por R$ 45 · Delivery em toda {{loja.cidade}} {{loja.horario}}.",
- "fontes_href": "https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Poppins:wght@400;500;600;700;800&display=swap",
+ "og_descricao": "300 ml por {{p.un}} · Combo {{p.combo_q}} por {{p.combo}} · Delivery em toda {{loja.cidade}} {{loja.horario}}.",
+ "fontes_href": "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap",
  "nav_links": "<a href=\"index.html#sabores\">Cardápio</a><a href=\"index.html#como\">Como funciona</a><a href=\"sobre.html\">Sobre</a>",
  "slogan_rodape": "· Sabor que refresca e energiza",
- "mbar": "a partir de<b>R$ 14</b>",
+ "mbar": "a partir de<b>{{p.faixa}}</b>",
  "tipo_schema": "FoodEstablishment",
  "cozinha": "Açaí",
- "faixa_preco": "R$ 14–17",
+ "faixa_preco": "{{p.faixa_preco}}",
+ "produto": {"nome": "Açaí tradicional 300 ml na garrafa", "descricao": "Açaí tradicional cremoso na garrafa de 300 ml, pronto para tomar: chega gelado e no ponto.", "imagem": "img/hero-solta-roxa.webp"},
  "cores": {},
  "secoes": [
   "hero",
@@ -32,11 +34,11 @@
  "pedido_og_titulo": "Faça seu pedido · {{loja.nome}}",
  "pedido_og_descricao": "Monte o seu pedido em poucos toques. Entrega em toda {{loja.cidade}} {{loja.horario}}.",
  "pedido_legenda": "1. Escolha o seu açaí",
- "pedido_prod": "<article class=\"p-prod\"><img src=\"img/hero-solta-roxa.webp\" alt=\"Garrafa de 300 ml do #TQR Açaí com tampa roxa\" width=\"642\" height=\"741\"><div><span class=\"p-tag\">Mais pedido</span><h2 id=\"pProdNome\">Açaí tradicional · 300 ml</h2><p>Chega gelado e no ponto: é só agitar e tomar.</p><div class=\"p-price\"><b id=\"pProdPreco\">R$ 16,99</b> cada</div></div></article>",
+ "pedido_prod": "<article class=\"p-prod\"><img src=\"img/hero-solta-roxa-otim.webp\" alt=\"Garrafa de 300 ml do #TQR Açaí com tampa roxa\" width=\"642\" height=\"741\"><div><span class=\"p-tag\">Mais pedido</span><h2 id=\"pProdNome\">Açaí tradicional · 300 ml</h2><p>Chega gelado e no ponto: é só agitar e tomar.</p><div class=\"p-price\"><b id=\"pProdPreco\">{{p.un}}</b> cada</div></div></article>",
  "pedido_mont": "✨ Monte o seu açaí: complementos e extras",
  "pedido_sumqty": "3 garrafas de 300 ml",
  "pedido_cbqty": "3 garrafas",
- "conf_msg": "Já estamos separando o seu açaí. A mensagem do pedido abre no nosso WhatsApp para confirmarmos valor, taxa e pagamento.",
+ "conf_msg": "Recebemos o seu pedido! A mensagem abre no nosso WhatsApp para confirmarmos valor, taxa e pagamento. Se ela não abrir, toque em “Abrir confirmação no WhatsApp”.",
  "nota_fotos": "Fotos ilustrativas.",
  "pontos_prox": "a próxima garrafa grátis",
  "pontos_resgate": "minha garrafa grátis",
@@ -57,7 +59,7 @@
     "revenda"
    ],
    "titulo": "Revenda {{loja.nome}} | Para lanchonetes, academias e conveniências",
-   "descricao": "Revenda {{loja.nome}} no seu ponto: produto pronto, de alta saída, para manter no freezer e vender. Fale com a gente."
+   "descricao": "Revenda {{loja.nome}} no seu ponto: produto pronto para manter no freezer e vender. Fale com a gente."
   },
   "sobre": {
    "arquivo": "sobre.html",

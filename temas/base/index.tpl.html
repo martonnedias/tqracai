@@ -1,21 +1,31 @@
 <!doctype html>
-<html lang="pt-BR" data-unid="{{tema.unidade}}" data-unids="{{tema.unidades}}" data-prox="{{tema.pontos_prox}}" data-resg="{{tema.pontos_resgate}}" data-prefixo="{{loja.prefixo_pedido}}">
+<html lang="pt-BR" data-unid="{{tema.unidade}}" data-unids="{{tema.unidades}}" data-prox="{{tema.pontos_prox}}" data-resg="{{tema.pontos_resgate}}" data-prefixo="{{loja.prefixo_pedido}}" {{p.attrs}}>
 <head>
 <meta charset="utf-8">
+<!--CSP-->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{pag.titulo}}</title>
 <meta name="description" content="{{pag.descricao}}">
 <meta name="theme-color" content="{{tema.cor_tema}}">
 <!-- Ao trocar para o domínio próprio, atualize BASE nestas 4 linhas e no sitemap.xml/robots.txt -->
 <link rel="canonical" href="{{pag.url}}">
+<link rel="alternate" hreflang="pt-BR" href="{{pag.url}}">
+<link rel="alternate" hreflang="x-default" href="{{pag.url}}">
 <meta property="og:url" content="{{pag.url}}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{pag.og_titulo}}">
 <meta property="og:description" content="{{pag.og_descricao}}">
 <meta property="og:image" content="{{loja.url}}img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{loja.nome}}">
+<meta property="og:site_name" content="{{loja.nome}}">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{{loja.logo}}">
+<meta name="twitter:title" content="{{pag.og_titulo}}">
+<meta name="twitter:description" content="{{pag.og_descricao}}">
+<meta name="twitter:image" content="{{loja.url}}img/og-image.jpg">
+<link rel="icon" href="{{loja.logo_mini}}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="{{tema.fontes_href}}" rel="stylesheet">
@@ -50,7 +60,7 @@ window.TQR_TURNSTILE='';</script>
 
 <header class="top" id="topbar"><span class="scroll-progress" aria-hidden="true"></span>
   <div class="wrap">
-    <a href="{{pag.inicio}}" class="brand"><img src="{{loja.logo}}" alt="{{loja.nome}}" width="44" height="44"><span>{{loja.nome}}</span></a>
+    <a href="{{pag.inicio}}" class="brand"><img src="{{loja.logo_mini}}" alt="{{loja.nome}}" width="44" height="44"><span>{{loja.nome}}</span></a>
     <nav class="nav" id="menuNav" aria-label="Menu">{{tema.nav_links}}<a href="blog/index.html">Blog</a><a class="nav-extra" href="{{pag.link_pontos}}">Meus pontos</a><button type="button" class="nav-tema" data-tema-toggle aria-pressed="false"><span class="tema-lbl">Tema claro</span><span class="tema-sw" aria-hidden="true"><svg class="i-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg><svg class="i-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span></button></nav>
     <button type="button" class="tema-btn top" data-tema-toggle aria-pressed="false" aria-label="Mudar para o tema claro" title="Tema claro"><svg class="i-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg><svg class="i-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     <a class="top-pts" href="{{pag.link_pontos}}" aria-label="Consultar meus pontos" title="Meus pontos"><svg class="i-star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.8 6.3 20l1.4-6.3L2.9 9.4l6.4-.7L12 2.8z"/></svg><span>Pontos</span></a>
@@ -70,7 +80,7 @@ window.TQR_TURNSTILE='';</script>
     <div>WhatsApp: <a href="#" data-wa="contato" data-src="rodape">{{loja.telefone}}</a><br>Instagram: <a href="{{loja.instagram_url}}" target="_blank" rel="noopener">{{loja.instagram}}</a><br><a href="blog/index.html">Blog {{loja.blog_nome}}</a></div>
   </div>
   <div class="wrap foot-links"><a href="{{pag.link_pontos}}">Consultar meus pontos</a>{{pag.rodape_links}}<a href="politicas/termos.html">Termos de Uso</a><a href="politicas/privacidade.html">Privacidade</a><a href="politicas/cookies.html">Cookies</a><a href="politicas/trocas-e-devolucoes.html">Trocas e devoluções</a><a href="#" id="cookiePrefs">Preferências de cookies</a></div>
-  <div class="wrap copy">© 2026 {{loja.nome}}. Fotos ilustrativas; algumas imagens foram produzidas com auxílio de IA.</div>
+  <div class="wrap copy">© 2026 {{loja.nome}}. Fotos ilustrativas; algumas imagens foram produzidas com auxílio de IA.<br><span class="dev-credit">Desenvolvido por <b>MD Solution</b></span></div>
 </footer>
 
 <div class="cookie" id="cookieBar" role="dialog" aria-live="polite" aria-label="Aviso de cookies" hidden>
@@ -83,18 +93,18 @@ window.TQR_TURNSTILE='';</script>
 
 <script src="marca-site.js?v={{pag.marca_v}}" defer></script>
 <script src="site.js?v={{pag.js_v}}" defer></script>
-<script src="efeitos.js?v=1" defer></script>
+<script src="efeitos.js?v={{pag.efeitos_v}}" defer></script>
 <dialog id="pixDlg" style="max-width:380px;width:92vw;border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--text);padding:22px">
   <h2 style="margin:0 0 6px;font-size:1.2rem">Pague com Pix</h2>
   <p style="margin:0 0 10px;color:var(--muted)">Pedido <b data-pix="cod"></b> · <b data-pix="valor"></b></p>
   <p data-pix="teste" hidden style="background:#5a1020;border-radius:10px;padding:8px;font-size:.85rem">PIX DE TESTE – não gera cobrança real.</p>
-  <img data-pix="qr" alt="QR Code do Pix" hidden style="width:200px;height:200px;display:block;margin:8px auto;background:#fff;padding:6px;border-radius:10px">
-  <label style="font-size:.85rem;color:var(--muted)">Pix copia e cola</label>
-  <input data-pix="chave" readonly style="width:100%;margin:4px 0 10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)">
+  <img data-pix="qr" alt="QR Code do Pix" width="200" height="200" hidden style="width:200px;height:200px;display:block;margin:8px auto;background:#fff;padding:6px;border-radius:10px">
+  <label for="pixChave" style="font-size:.85rem;color:var(--muted)">Pix copia e cola</label>
+  <input id="pixChave" data-pix="chave" readonly style="width:100%;margin:4px 0 10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)">
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-gold" data-pix="copiar">Copiar Pix</button><button type="button" class="btn" data-pix="fechar">Fechar</button></div>
   <p data-pix="status" role="status" style="margin:12px 0 0;font-size:.9rem;color:var(--gold2)"></p>
 </dialog>
-<script src="prova-social.js" data-local="{{pag.local}}" defer></script>
+<script src="prova-social.js?v={{pag.prova_v}}" data-local="{{pag.local}}" defer></script>
 <script src="popup-site.js?v={{pag.popup_v}}" data-local="{{pag.popup_local}}" defer></script>
 </body>
 </html>

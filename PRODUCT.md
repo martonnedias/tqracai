@@ -28,8 +28,8 @@ Pedido pelo formulário da página, que monta a mensagem para o WhatsApp (86) 99
 
 ## Capabilities and Constraints
 
-- Três sabores em garrafa de 300 ml, todos a R$ 16,99 a unidade: Tradicional (leite condensado, leite em pó e açaí), TQR Tropical (creme de maracujá e açaí) e TQR Tentação (Nutella, leite em pó e açaí). Combo 3 e 5+ valem para qualquer mistura de sabores. Informação nutricional e alérgenos dos sabores novos ainda pendentes.
-- Combo 3 por R$ 42; 5 ou mais garrafas a R$ 14 cada, com entrega grátis.
+- Três sabores em garrafa de 300 ml, todos com o mesmo preço de unidade (definido no painel): Tradicional (leite condensado, leite em pó e açaí), TQR Tropical (creme de maracujá e açaí) e TQR Tentação (Nutella, leite em pó e açaí). Combo 3 e 5+ valem para qualquer mistura de sabores. Informação nutricional e alérgenos dos sabores novos ainda pendentes.
+- Combo 3 por R$ 45; 5 ou mais garrafas a R$ 14 cada, com entrega grátis. Esses valores são do painel (Produtos e Promoções); o site só guarda uma cópia de reserva em `temas/acai/tema.json` (bloco `precos`).
 - Pedido mínimo: 1 garrafa.
 - Terminologia: "pronto na garrafa", "chega gelado e no ponto". Não usar "descongelar" nem "congelado" para o consumidor.
 - Undecided: domínio próprio (tqracai.com.br sugerido), Behold (feed do Instagram), GA4 e Meta Pixel, razão social, endereço e encarregado de dados nas políticas.

@@ -1,20 +1,32 @@
 <!doctype html>
-<html lang="pt-BR" data-unid="{{tema.unidade}}" data-unids="{{tema.unidades}}" data-prox="{{tema.pontos_prox}}" data-resg="{{tema.pontos_resgate}}" data-prefixo="{{loja.prefixo_pedido}}">
+<html lang="pt-BR" data-unid="{{tema.unidade}}" data-unids="{{tema.unidades}}" data-prox="{{tema.pontos_prox}}" data-resg="{{tema.pontos_resgate}}" data-prefixo="{{loja.prefixo_pedido}}" {{p.attrs}}>
 <head>
 <meta charset="utf-8">
+<!--CSP-->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{tema.pedido_titulo}}</title>
 <meta name="description" content="{{tema.pedido_descricao}}">
 <meta name="theme-color" content="{{tema.cor_tema}}">
+<!-- Página de compra (formulário e sacola): fica fora do Google. Quem busca chega pela página inicial. -->
+<meta name="robots" content="noindex, follow">
 <link rel="canonical" href="{{loja.url}}pedido.html">
+<link rel="alternate" hreflang="pt-BR" href="{{loja.url}}pedido.html">
+<link rel="alternate" hreflang="x-default" href="{{loja.url}}pedido.html">
 <meta property="og:url" content="{{loja.url}}pedido.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{tema.pedido_og_titulo}}">
 <meta property="og:description" content="{{tema.pedido_og_descricao}}">
 <meta property="og:image" content="{{loja.url}}img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{loja.nome}}">
+<meta property="og:site_name" content="{{loja.nome}}">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{{loja.logo}}">
+<meta name="twitter:title" content="{{tema.pedido_og_titulo}}">
+<meta name="twitter:description" content="{{tema.pedido_og_descricao}}">
+<meta name="twitter:image" content="{{loja.url}}img/og-image.jpg">
+<link rel="icon" href="{{loja.logo_mini}}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="{{tema.fontes_href}}" rel="stylesheet">
@@ -40,7 +52,7 @@ window.TQR_TURNSTILE='';</script>
 
 <header class="top p-top" id="topbar">
   <div class="wrap">
-    <a href="index.html" class="brand"><img src="{{loja.logo}}" alt="{{loja.nome}}" width="44" height="44"><span>{{loja.nome}}</span></a>
+    <a href="index.html" class="brand"><img src="{{loja.logo_mini}}" alt="{{loja.nome}}" width="44" height="44"><span>{{loja.nome}}</span></a>
     <span class="p-right"><button type="button" class="tema-btn" data-tema-toggle aria-pressed="false" aria-label="Mudar para o tema claro" title="Tema claro"><svg class="i-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg><svg class="i-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><a class="p-pts" href="pontos.html" target="_blank" rel="noopener"><svg class="i-star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.8 6.3 20l1.4-6.3L2.9 9.4l6.4-.7L12 2.8z"/></svg><span class="pt-t">Meus pontos</span></a>
     <a class="p-back" href="index.html" aria-label="Voltar ao site"><span aria-hidden="true">←</span><span class="vt"> Voltar ao site</span></a></span>
   </div>
@@ -53,7 +65,7 @@ window.TQR_TURNSTILE='';</script>
     <div class="p-head">
       <span class="eyebrow">Cardápio</span>
       <h1>Monte a sua <span class="script gold">sacola</span></h1>
-      <p class="lead">Escolha o que quer, confira no carrinho, diga onde entregar e envie. Leva cerca de 1 minuto, e nada é cobrado agora.</p>
+      <p class="lead">Escolha o que quer na sacola, confira no carrinho, diga como quer receber e envie. Leva cerca de 1 minuto, e nada é cobrado agora.</p>
       <p class="hint" id="horaNote" role="status" hidden></p>
     </div>
     <div class="p-steps" id="pSteps" role="tablist" aria-label="Etapas do pedido" hidden>
@@ -125,34 +137,34 @@ window.TQR_TURNSTILE='';</script>
         <fieldset class="f-group">
           <legend>Seus dados</legend>
           <div class="grid2">
-            <label class="fld full">Seu WhatsApp<input type="tel" name="whats" id="whats" inputmode="tel" autocomplete="tel" required placeholder="(86) 99999-9999"></label>
+            <label class="fld full">Seu WhatsApp<input type="tel" name="whats" id="whats" maxlength="20" inputmode="tel" autocomplete="tel" required placeholder="(86) 99999-9999"></label>
             <p class="hint full" id="waNote" role="status" hidden></p>
-            <label class="fld full" id="nomeFld">Nome<input type="text" name="nome" autocomplete="name" required placeholder="Como podemos te chamar?"></label>
+            <label class="fld full" id="nomeFld">Nome<input type="text" name="nome" maxlength="80" autocomplete="name" required placeholder="Como podemos te chamar?"></label>
             <div class="addr full" id="addrBox">
               <div class="full" id="endBox" hidden>
                 <button type="button" class="btn btn-ghost" id="btnEnd">📍 Usar um endereço salvo</button>
                 <div id="endCod" hidden>
                   <p class="hint">Para ver seus endereços salvos, informe o código de acesso de um pedido seu (ex.: {{loja.prefixo_pedido}}-0027-K7F2-ABCD). Ele aparece na confirmação do pedido.</p>
-                  <div class="endcod"><input id="endCodIn" type="text" inputmode="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="{{loja.prefixo_pedido}}-0000-XXXX-XXXX" aria-label="Código de acesso do pedido"><button type="button" class="btn btn-gold" id="endCodOk">Confirmar</button></div>
+                  <div class="endcod"><input id="endCodIn" type="text" inputmode="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="{{loja.prefixo_pedido}}-0000-XXXX-XXXX" aria-label="Código de acesso do pedido"><button type="button" class="btn btn-gold" id="endCodOk">Confirmar código</button></div>
                 </div>
                 <p class="hint" id="endMsg" role="status" hidden></p>
                 <div id="endLista" hidden></div>
               </div>
               <div class="grid2">
-                <label class="fld full">Rua e número<input type="text" name="rua" autocomplete="street-address" required placeholder="Ex.: Rua Areolino de Abreu, 1234"></label>
+                <label class="fld full">Rua e número<input type="text" name="rua" maxlength="140" autocomplete="street-address" required placeholder="Ex.: Rua Areolino de Abreu, 1234"></label>
                 <label class="fld" id="bairroSelFld" hidden>Bairro<select class="sel" id="bairroSel" aria-label="Bairro"></select></label>
-                <label class="fld" id="bairroTxtFld">Bairro<input type="text" name="bairro" autocomplete="address-level3" required placeholder="Ex.: Jóquei"></label>
-                <label class="fld"><span>Complemento <small>(opcional)</small></span><input type="text" name="comp" placeholder="Apto, bloco, casa"></label>
-                <label class="fld full"><span>Ponto de referência <small>(opcional)</small></span><input type="text" name="ref" placeholder="Ex.: perto da praça"></label>
+                <label class="fld" id="bairroTxtFld">Bairro<input type="text" name="bairro" maxlength="60" autocomplete="address-level3" required placeholder="Ex.: Jóquei"></label>
+                <label class="fld"><span>Complemento <small>(opcional)</small></span><input type="text" name="comp" maxlength="60" placeholder="Apto, bloco, casa"></label>
+                <label class="fld full"><span>Ponto de referência <small>(opcional)</small></span><input type="text" name="ref" maxlength="100" placeholder="Ex.: perto da praça"></label>
                 <label class="check full" id="salvarEndFld" hidden><input type="checkbox" id="salvarEnd" checked><span>Salvar este endereço para os próximos pedidos</span></label>
               </div>
             </div>
             <details class="loyal full" id="loyalBox">
-              <summary>Cadastro para o programa de fidelidade <small>(opcional)</small></summary>
+              <summary>Cadastro no programa de pontos <small>(opcional)</small></summary>
               <p class="loyal-note">Guardamos seus dados para os seus pontos e o brinde de aniversário. <a href="pontos.html" target="_blank" rel="noopener" style="color:var(--gold2)">Veja como funciona</a>.</p>
               <div class="grid2">
                 <label class="fld">Data de nascimento<input type="date" name="nasc" autocomplete="bday"></label>
-                <label class="fld">E-mail<input type="email" name="email" autocomplete="email" placeholder="voce@email.com"></label>
+                <label class="fld">E-mail<input type="email" name="email" maxlength="120" autocomplete="email" placeholder="voce@email.com"></label>
               </div>
             </details>
           </div>
@@ -166,7 +178,7 @@ window.TQR_TURNSTILE='';</script>
             <label class="opt"><input type="radio" name="pag" value="pix" data-nome="Pix" checked><span>💠 Pix</span></label>
             <label class="opt"><input type="radio" name="pag" value="cartao" data-nome="Cartão"><span>💳 Cartão</span></label>
           </div>
-          <label class="fld full" style="margin-top:14px"><span>Observações <small>(opcional)</small></span><textarea name="obs" rows="2" placeholder="Ex.: entregar depois das 19h"></textarea></label>
+          <label class="fld full" style="margin-top:14px"><span>Observações <small>(opcional)</small></span><textarea name="obs" maxlength="400" rows="2" placeholder="Ex.: entregar depois das 19h"></textarea></label>
         </fieldset>
         <label class="check"><input type="checkbox" name="lembrar" id="lembrar"><span>Lembrar meus dados neste aparelho para o próximo pedido</span></label>
         <div class="p-nav"><button type="button" class="btn btn-ghost" data-prev><span aria-hidden="true">←</span> Voltar</button></div>
@@ -176,12 +188,12 @@ window.TQR_TURNSTILE='';</script>
       <aside class="order-sum" id="sumBox">
         <h3>Sua sacola</h3>
         <ul class="sum-itens" id="sumQty" aria-label="Itens do pedido"><li>{{tema.pedido_sumqty}}</li></ul>
-        <div class="sum-line"><span>Subtotal</span><b id="sumSub">R$ 50,97</b></div>
-        <div class="sum-line disc" id="sumDiscRow"><span>Desconto</span><b id="sumDisc">− R$ 8,97</b></div>
+        <div class="sum-line"><span>Subtotal</span><b id="sumSub">{{p.sub_c}}</b></div>
+        <div class="sum-line disc" id="sumDiscRow"><span>Desconto</span><b id="sumDisc">− {{p.eco_c}}</b></div>
         <p class="sum-promo" id="sumPromo" hidden></p>
         <div class="sum-line"><span>Entrega</span><b id="sumShip">taxa do app</b></div>
         <div class="fre" id="freBox" hidden><span id="freTxt"></span><div class="tr"><i id="freBar" style="width:0"></i></div></div>
-        <div class="sum-total"><span>Total</span><b id="sumTotal">R$ 42,00</b></div>
+        <div class="sum-total"><span>Total</span><b id="sumTotal">{{p.combo_c}}</b></div>
         <p class="sum-pts" id="sumPts" hidden></p>
         <p class="sum-note" id="sumNote">A taxa de entrega é a do aplicativo e é confirmada no WhatsApp.</p>
         <div class="hp" aria-hidden="true"><label>Deixe em branco<input type="text" name="site_url" tabindex="-1" autocomplete="off"></label></div>
@@ -224,11 +236,11 @@ window.TQR_TURNSTILE='';</script>
 </section>
 </main>
 
-<div class="cartbar" id="cartBar"><div class="cb-l"><small id="cbQty">{{tema.pedido_cbqty}}</small><b id="cbTotal">R$ 42,00</b></div><a class="btn btn-gold" href="#sumBox">Finalizar <span aria-hidden="true">→</span></a></div>
+<div class="cartbar" id="cartBar"><div class="cb-l"><small id="cbQty">{{tema.pedido_cbqty}}</small><b id="cbTotal">{{p.combo_c}}</b></div><a class="btn btn-gold" href="#sumBox">Finalizar <span aria-hidden="true">→</span></a></div>
 
 <footer>
   <div class="wrap foot-links"><a href="politicas/termos.html">Termos de Uso</a><a href="politicas/privacidade.html">Privacidade</a><a href="politicas/cookies.html">Cookies</a><a href="politicas/trocas-e-devolucoes.html">Trocas e devoluções</a><a href="#" id="cookiePrefs">Preferências de cookies</a></div>
-  <div class="wrap copy">© 2026 {{loja.nome}} · CNPJ {{loja.cnpj}} · {{loja.cidade_uf}}. {{tema.nota_fotos}}</div>
+  <div class="wrap copy">© 2026 {{loja.nome}} · CNPJ {{loja.cnpj}} · {{loja.cidade_uf}}. {{tema.nota_fotos}}<br><span class="dev-credit">Desenvolvido por <b>MD Solution</b></span></div>
 </footer>
 
 <div class="cookie" id="cookieBar" role="dialog" aria-live="polite" aria-label="Aviso de cookies" hidden>
@@ -238,15 +250,15 @@ window.TQR_TURNSTILE='';</script>
 
 <script src="marca-site.js?v={{pag.marca_v}}" defer></script>
 <script src="site.js?v={{pag.js_v}}" defer></script>
-<script src="efeitos.js?v=1" defer></script>
+<script src="efeitos.js?v={{pag.efeitos_v}}" defer></script>
 <dialog id="optDlg" class="opt-dlg" aria-label="Escolha as opções"></dialog>
 <dialog id="pixDlg" style="max-width:380px;width:92vw;border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--text);padding:22px">
   <h3 style="margin:0 0 6px;font-size:1.2rem">Pague com Pix</h3>
   <p style="margin:0 0 10px;color:var(--muted)">Pedido <b data-pix="cod"></b> · <b data-pix="valor"></b></p>
   <p data-pix="teste" hidden style="background:#5a1020;border-radius:10px;padding:8px;font-size:.85rem">PIX DE TESTE – não gera cobrança real.</p>
-  <img data-pix="qr" alt="QR Code do Pix" hidden style="width:200px;height:200px;display:block;margin:8px auto;background:#fff;padding:6px;border-radius:10px">
-  <label style="font-size:.85rem;color:var(--muted)">Pix copia e cola</label>
-  <input data-pix="chave" readonly style="width:100%;margin:4px 0 10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)">
+  <img data-pix="qr" alt="QR Code do Pix" width="200" height="200" hidden style="width:200px;height:200px;display:block;margin:8px auto;background:#fff;padding:6px;border-radius:10px">
+  <label for="pixChave" style="font-size:.85rem;color:var(--muted)">Pix copia e cola</label>
+  <input id="pixChave" data-pix="chave" readonly style="width:100%;margin:4px 0 10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)">
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-gold" data-pix="copiar">Copiar Pix</button><button type="button" class="btn" data-pix="fechar">Fechar</button></div>
   <p data-pix="status" role="status" style="margin:12px 0 0;font-size:.9rem;color:var(--gold2)"></p>
 </dialog>
